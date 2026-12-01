@@ -88,6 +88,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 
 /* ── Carousel mode ─────────────────────────────────────────────────────────── */
 #home-carousel-wrap.carousel-mode{
+  margin-top:0;
   margin-left:calc(-1 * var(--page-margin));
   margin-right:calc(-1 * var(--page-margin));
   overflow-x:clip;
@@ -1304,13 +1305,12 @@ function renderInfoOverlay() {
 }
 
 function setCarouselAvail() {
-  const header  = document.getElementById('site-header');
-  const bar     = document.getElementById('sticky-bottom');
-  // getBoundingClientRect().bottom = viewport y where the header ends = where wrap starts
-  const headerH = header ? header.getBoundingClientRect().bottom : 80;
-  const barH    = bar    ? bar.offsetHeight : 40;
-  const avail   = window.innerHeight - headerH - barH;
-  document.getElementById('home-carousel-wrap').style.setProperty('--carousel-avail', avail + 'px');
+  const wrap = document.getElementById('home-carousel-wrap');
+  const bar  = document.getElementById('sticky-bottom');
+  const wrapTop = wrap ? wrap.getBoundingClientRect().top : 80;
+  const barH    = bar  ? bar.offsetHeight : 40;
+  const avail   = window.innerHeight - wrapTop - barH;
+  if (wrap) wrap.style.setProperty('--carousel-avail', avail + 'px');
 }
 
 function renderHome() {
