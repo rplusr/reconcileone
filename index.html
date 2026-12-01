@@ -111,7 +111,7 @@ body.is-home #home-view>section#work{flex:1;min-height:0;display:flex;flex-direc
   gap:12px;
   perspective:1400px;
   perspective-origin:50% 50%;
-  height:clamp(300px,52vh,600px);
+  height:clamp(360px,70vh,900px);
   overflow-x:scroll;
   overflow-y:visible;
   scrollbar-width:none;
@@ -133,10 +133,10 @@ body.is-home #home-view>section#work{flex:1;min-height:0;display:flex;flex-direc
   body.carousel-hover #site-header,
   body.carousel-hover #work-bar,
   body.carousel-hover #sticky-bottom{
-    opacity:0.08
+    opacity:0.35
   }
   .carousel-card{transition:opacity 0.35s ease}
-  body.carousel-hover .carousel-card:not(.is-hovered){opacity:0.2}
+  body.carousel-hover .carousel-card:not(.is-hovered){opacity:0.55}
 }
 
 /* Each card = image box + descriptor below */
@@ -282,7 +282,7 @@ body[data-edit="true"] .carousel-card{cursor:default}
   /* Carousel: shorter image strip on mobile */
   #home-grid.carousel-mode{
     gap:8px!important;
-    height:clamp(160px,28vh,280px)!important
+    height:clamp(240px,46vh,440px)!important
   }
   /* Header stacks on mobile: logo+nav row, then bio below */
   #site-header{
@@ -1358,7 +1358,7 @@ function renderGrid(projects) {
 
   const heightMults = [1, 0.82, 0.92, 0.82, 1, 0.88];
   const isMobileLayout = window.matchMedia('(max-width:768px)').matches;
-  const baseH = isMobileLayout ? 'clamp(160px,28vh,280px)' : 'clamp(260px,44vh,540px)';
+  const baseH = isMobileLayout ? 'clamp(200px,38vh,360px)' : 'clamp(320px,60vh,780px)';
 
   projects.forEach((p, i) => {
     const card = document.createElement('div');
