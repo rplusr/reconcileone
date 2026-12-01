@@ -99,7 +99,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
   display:flex;
   flex-direction:column;
   justify-content:flex-end;
-  height:var(--carousel-avail, calc(100dvh - 40px));
+  height:var(--carousel-avail, calc(100dvh - 140px));
   padding-bottom:20px
 }
 #home-grid.carousel-mode{
@@ -1304,10 +1304,12 @@ function renderInfoOverlay() {
 }
 
 function setCarouselAvail() {
-  const bar  = document.getElementById('sticky-bottom');
-  const barH = bar ? bar.offsetHeight : 40;
-  // wrap starts at document y=0 (behind sticky header); just subtract the fixed bottom bar
-  const avail = window.innerHeight - barH;
+  const header  = document.getElementById('site-header');
+  const bar     = document.getElementById('sticky-bottom');
+  // getBoundingClientRect().bottom = viewport y where the header ends = where wrap starts
+  const headerH = header ? header.getBoundingClientRect().bottom : 80;
+  const barH    = bar    ? bar.offsetHeight : 40;
+  const avail   = window.innerHeight - headerH - barH;
   document.getElementById('home-carousel-wrap').style.setProperty('--carousel-avail', avail + 'px');
 }
 
