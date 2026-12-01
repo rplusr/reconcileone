@@ -88,20 +88,15 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 
 /* ── Carousel mode ─────────────────────────────────────────────────────────── */
 #home-carousel-wrap.carousel-mode{
-  margin-top:0;
-  margin-left:calc(-1 * var(--page-margin));
-  margin-right:calc(-1 * var(--page-margin));
+  position:fixed;
+  left:0;right:0;
+  bottom:60px;
   overflow-x:clip;
   overflow-y:visible;
   cursor:grab;
   touch-action:pan-y;
   user-select:none;
-  -webkit-user-select:none;
-  display:flex;
-  flex-direction:column;
-  justify-content:flex-end;
-  height:var(--carousel-avail, calc(100dvh - 140px));
-  padding-bottom:20px
+  -webkit-user-select:none
 }
 #home-grid.carousel-mode{
   display:flex;
