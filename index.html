@@ -51,7 +51,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 img{max-width:100%;display:block}
-#page-wrap,#page-wrap>div{overflow:hidden}
+#page-wrap,#page-wrap>div{overflow-x:hidden}
 body{background:var(--paper);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;color:var(--ink);font-family:var(--font);font-weight:400;font-size:var(--fs-body);line-height:1.45;-webkit-tap-highlight-color:transparent;touch-action:pan-y;overscroll-behavior-x:none}
 a{color:inherit;text-decoration:none}
 button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -93,6 +93,7 @@ body.is-home #page-wrap>div{flex:1;display:flex;flex-direction:column}
 body.is-home #home-view{flex:1;display:flex;flex-direction:column}
 body.is-home #home-view>section#work{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:60px!important}
 #home-carousel-wrap.carousel-mode{
+  margin-top:0;
   margin-left:calc(-1 * var(--page-margin));
   margin-right:calc(-1 * var(--page-margin));
   overflow-x:clip;
@@ -310,9 +311,9 @@ body[data-edit="true"] .carousel-card{cursor:default}
 #home-intro{display:none}
 body.is-home #home-intro{display:block}
 
-/* Work section: fills remaining viewport so carousel sits at bottom */
+/* Work section: no extra padding — flex chain handles layout */
 #home-view>section#work{
-  padding-top:0!important;padding-bottom:0!important;min-height:0
+  padding-top:0!important;min-height:0
 }
 
 /* Hide selected-work bar */
