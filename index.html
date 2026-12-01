@@ -96,12 +96,11 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
   touch-action:pan-y;
   user-select:none;
   -webkit-user-select:none;
-  /* fill exactly the space between work-bar and sticky-bottom, then centre strip */
   display:flex;
   flex-direction:column;
-  justify-content:center;
-  /* JS sets exact height via --carousel-avail; fallback for initial paint */
-  height:var(--carousel-avail, calc(100dvh - 160px))
+  justify-content:flex-end;
+  height:var(--carousel-avail, calc(100dvh - 120px));
+  padding-bottom:20px
 }
 #home-grid.carousel-mode{
   display:flex;
@@ -110,8 +109,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
   gap:12px;
   perspective:1400px;
   perspective-origin:50% 50%;
-  /* image strip height + label area below */
-  height:calc(clamp(260px,44vh,540px) + 48px);
+  height:clamp(300px,52vh,600px);
   overflow-x:scroll;
   overflow-y:visible;
   scrollbar-width:none;
@@ -127,11 +125,10 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 
 /* Translucent rest-of-site on carousel hover — desktop only */
 @media(hover:hover){
-  #site-header,#work-intro-row,#work-bar,#sticky-bottom,#carousel-active-title{
+  #site-header,#work-bar,#sticky-bottom{
     transition:opacity 0.35s ease
   }
   body.carousel-hover #site-header,
-  body.carousel-hover #work-intro-row,
   body.carousel-hover #work-bar,
   body.carousel-hover #sticky-bottom{
     opacity:0.08
@@ -159,9 +156,10 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
   height:100%;
   width:auto
 }
-/* Labels — in-flow below each thumbnail, visible on hover */
+/* Labels — in-flow ABOVE each thumbnail, visible on hover */
 .carousel-card .c-labels{
-  padding-top:8px;
+  padding-bottom:8px;
+  padding-top:0;
   flex-shrink:0
 }
 .carousel-card .c-title{
@@ -279,11 +277,24 @@ body[data-edit="true"] .carousel-card{cursor:default}
   .nav-btn{padding:8px 12px!important}
   /* Tighter intro row padding on mobile */
   #work-intro-row{padding:var(--space-3) 0 var(--space-4)!important}
-  /* Carousel: shorter image strip + smaller label area on mobile */
+  /* Carousel: shorter image strip on mobile */
   #home-grid.carousel-mode{
     gap:8px!important;
-    height:calc(clamp(160px,28vh,280px) + 36px)!important
+    height:clamp(160px,28vh,280px)!important
   }
+  /* Header stacks on mobile: logo+nav row, then bio below */
+  #site-header{
+    grid-template-columns:1fr auto!important;
+    grid-template-rows:auto auto!important
+  }
+  #home-intro{
+    grid-column:1 / -1!important;
+    max-width:100%!important;
+    font-size:clamp(0.9rem,3.2vw,1.05rem)!important;
+    line-height:1.5!important;
+    padding-top:var(--space-3)!important
+  }
+  .contact-cta{display:none!important}
   /* Info overlay full-width comfortable read */
   #info-overlay>div{padding:0 var(--page-margin)!important}
   /* Project title sizing */
@@ -294,6 +305,30 @@ body[data-edit="true"] .carousel-card{cursor:default}
 @media(prefers-reduced-motion:reduce){
   .t-digit-group .t-digit{animation:none!important}
 }
+
+/* Get in touch pill */
+.contact-cta{
+  background:var(--ink);color:var(--paper);border:none;font:inherit;
+  font-size:var(--fs-small);cursor:pointer;padding:5px 14px;
+  border-radius:999px;text-decoration:none;line-height:1;
+  transition:opacity 0.15s;white-space:nowrap;display:inline-flex;align-items:center
+}
+.contact-cta:hover{opacity:0.75}
+
+/* Bio in header: hidden on non-home views */
+#home-intro{display:none}
+body.is-home #home-intro{display:block}
+
+/* Work section: fills remaining viewport so carousel sits at bottom */
+#home-view>section#work{
+  padding-top:0!important;padding-bottom:0!important;min-height:0
+}
+
+/* Hide selected-work bar — view toggle accessible via keyboard still works */
+#work-bar{display:none}
+
+/* Large hover title no longer needed — labels are above images */
+#carousel-active-title{display:none!important}
 
 /* Info overlay animation */
 .info-anim{opacity:0;transform:translateY(22px)}
@@ -472,15 +507,17 @@ body[data-edit="true"] .carousel-card{cursor:default}
 
 <!-- Sticky Header (outside transition wrapper so it stays visible during navigations) -->
 <div style="padding:0 var(--page-margin)">
-  <header id="site-header" style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-4);padding:12px 0;position:sticky;top:0;background:var(--paper);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:40">
-    <a href="#/" id="header-name" class="site-name" style="font-size:var(--fs-small);font-weight:500;color:var(--ink);text-decoration:none;letter-spacing:-0.03em;line-height:1;display:flex;align-items:center;gap:7px">
+  <header id="site-header" style="display:grid;grid-template-columns:auto 1fr auto;align-items:start;gap:var(--space-5);padding:20px 0;position:sticky;top:0;background:var(--paper);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:40">
+    <a href="#/" id="header-name" class="site-name" style="font-size:var(--fs-small);font-weight:500;color:var(--ink);text-decoration:none;letter-spacing:-0.03em;line-height:1;display:flex;align-items:center;gap:7px;padding-top:2px">
       <span id="nav-dot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--ink);flex:none;align-self:center;margin-bottom:1px"></span>
     </a>
+    <div id="home-intro" data-ed style="font-size:var(--fs-body);font-weight:400;line-height:1.5;letter-spacing:-0.01em;text-wrap:pretty;max-width:44ch;color:var(--ink-muted)"></div>
     <nav style="display:flex;gap:4px;align-items:center;font-size:var(--fs-small)">
       <button class="nav-btn work-nav-btn" onclick="if(currentView!=='home'){navigate('#/','back')}" style="background:none;border:none;color:var(--ink-muted);padding:5px 10px;border-radius:6px;cursor:pointer;font:inherit;font-size:var(--fs-small);line-height:1;transition:background 0.16s ease,color 0.16s ease">Work</button>
       <button id="info-btn" onclick="toggleInfo()" class="nav-btn" style="background:none;border:none;color:var(--ink);padding:5px 10px;border-radius:6px;font:inherit;font-size:var(--fs-small);line-height:1;transition:background 0.16s ease">
         <span id="info-label">Info</span>
       </button>
+      <a id="contact-cta" href="mailto:" class="contact-cta">Get in touch</a>
       <button id="dark-toggle" onclick="toggleDarkMode()" title="Toggle dark mode">
         <span id="dark-icon" style="display:flex;align-items:center"></span>
       </button>
@@ -511,9 +548,7 @@ body[data-edit="true"] .carousel-card{cursor:default}
     <!-- HOME VIEW -->
     <main id="home-view">
       <section id="work" style="padding-top:var(--space-4);padding-bottom:50px">
-        <div id="work-intro-row" style="padding:var(--space-5) 0 var(--space-6);display:flex;align-items:center">
-          <div id="home-intro" data-ed style="font-size:var(--fs-heading);font-weight:400;line-height:1.45;letter-spacing:-0.02em;text-wrap:pretty;max-width:min(calc(66.667% - 4px),44ch);color:var(--ink-muted)"></div>
-        </div>
+        <div id="work-intro-row" style="display:none"></div>
         <div id="work-bar" style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--space-3)">
           <div style="display:flex;align-items:baseline;gap:12px">
             <h2 id="grid-label" style="font-size:var(--fs-heading);font-weight:400;letter-spacing:-0.02em;color:var(--ink)">Selected Work</h2>
@@ -1051,12 +1086,7 @@ function updateClock() {
 // ─── Render ───────────────────────────────────────────────────────────────────
 function render() {
   document.body.dataset.edit = editMode;
-
-  // Hide carousel title whenever we're not on the home view
-  if (currentView !== 'home') {
-    const t = document.getElementById('carousel-active-title');
-    if (t) t.classList.remove('visible');
-  }
+  document.body.classList.toggle('is-home', currentView === 'home');
 
   const isLogin = currentView === 'login';
 
@@ -1149,6 +1179,8 @@ function renderHeader() {
   el.textContent = content.name;
   if (dot) el.prepend(dot);
   el.onclick = (e) => { e.preventDefault(); if (!editMode) navigate('#/'); };
+  const cta = document.getElementById('contact-cta');
+  if (cta && content.contactEmail) cta.href = 'mailto:' + content.contactEmail;
 }
 
 function renderFooter() {
@@ -1284,15 +1316,11 @@ function renderInfoOverlay() {
 }
 
 function setCarouselAvail() {
-  const header = document.getElementById('site-header');
-  const bar    = document.getElementById('sticky-bottom');
-  const workBar = document.getElementById('work-bar');
-  const introRow = document.getElementById('work-intro-row');
-  const headerH  = header  ? header.getBoundingClientRect().bottom : 44;
-  const barH     = bar     ? bar.offsetHeight : 40;
-  const workBarH = workBar ? workBar.offsetHeight + parseInt(getComputedStyle(workBar).marginBottom || 0) : 0;
-  const introH   = introRow && introRow.style.display !== 'none' ? introRow.offsetHeight : 0;
-  const avail = window.innerHeight - headerH - barH - workBarH - introH;
+  const header  = document.getElementById('site-header');
+  const bar     = document.getElementById('sticky-bottom');
+  const headerH = header ? header.getBoundingClientRect().bottom : 60;
+  const barH    = bar    ? bar.offsetHeight : 40;
+  const avail   = window.innerHeight - headerH - barH;
   document.getElementById('home-carousel-wrap').style.setProperty('--carousel-avail', avail + 'px');
 }
 
@@ -1381,8 +1409,7 @@ function renderGrid(projects) {
       imgBox.style.width = _cardW;
       imgBox.style.background = 'var(--paper-deep)';
     }
-    card.appendChild(imgBox);
-
+    // Labels go ABOVE the image
     const labels = document.createElement('div');
     labels.className = 'c-labels';
     labels.style.width = _cardW;
@@ -1390,7 +1417,7 @@ function renderGrid(projects) {
     const titleEl = document.createElement('div');
     titleEl.className = 'c-title';
     const raw = p.descriptor || p.title || '';
-    titleEl.textContent = raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
+    titleEl.textContent = '• ' + raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
     labels.appendChild(titleEl);
 
     const catEl = document.createElement('div');
@@ -1408,7 +1435,8 @@ function renderGrid(projects) {
       catEl.addEventListener('click', e => e.stopPropagation());
     }
     labels.appendChild(catEl);
-    card.appendChild(labels);
+    card.appendChild(labels); // labels first (above)
+    card.appendChild(imgBox); // image second (below)
 
     if (!editMode) {
       const _titleEl = document.getElementById('carousel-active-title');
