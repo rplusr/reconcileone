@@ -99,7 +99,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
   display:flex;
   flex-direction:column;
   justify-content:flex-end;
-  height:var(--carousel-avail, calc(100dvh - 120px));
+  height:var(--carousel-avail, calc(100dvh - 40px));
   padding-bottom:20px
 }
 #home-grid.carousel-mode{
@@ -294,7 +294,6 @@ body[data-edit="true"] .carousel-card{cursor:default}
     line-height:1.5!important;
     padding-top:var(--space-3)!important
   }
-  .contact-cta{display:none!important}
   /* Info overlay full-width comfortable read */
   #info-overlay>div{padding:0 var(--page-margin)!important}
   /* Project title sizing */
@@ -306,14 +305,6 @@ body[data-edit="true"] .carousel-card{cursor:default}
   .t-digit-group .t-digit{animation:none!important}
 }
 
-/* Get in touch pill */
-.contact-cta{
-  background:var(--ink);color:var(--paper);border:none;font:inherit;
-  font-size:var(--fs-small);cursor:pointer;padding:5px 14px;
-  border-radius:999px;text-decoration:none;line-height:1;
-  transition:opacity 0.15s;white-space:nowrap;display:inline-flex;align-items:center
-}
-.contact-cta:hover{opacity:0.75}
 
 /* Bio in header: hidden on non-home views */
 #home-intro{display:none}
@@ -324,8 +315,8 @@ body.is-home #home-intro{display:block}
   padding-top:0!important;padding-bottom:0!important;min-height:0
 }
 
-/* Hide selected-work bar — view toggle accessible via keyboard still works */
-#work-bar{display:none}
+/* Hide selected-work bar */
+#work-bar{display:none!important}
 
 /* Large hover title no longer needed — labels are above images */
 #carousel-active-title{display:none!important}
@@ -511,13 +502,12 @@ body.is-home #home-intro{display:block}
     <a href="#/" id="header-name" class="site-name" style="font-size:var(--fs-small);font-weight:500;color:var(--ink);text-decoration:none;letter-spacing:-0.03em;line-height:1;display:flex;align-items:center;gap:7px;padding-top:2px">
       <span id="nav-dot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--ink);flex:none;align-self:center;margin-bottom:1px"></span>
     </a>
-    <div id="home-intro" data-ed style="font-size:var(--fs-body);font-weight:400;line-height:1.5;letter-spacing:-0.01em;text-wrap:pretty;max-width:44ch;color:var(--ink-muted)"></div>
+    <div id="home-intro" data-ed style="font-size:var(--fs-small);font-weight:400;line-height:1.5;letter-spacing:-0.01em;text-wrap:pretty;max-width:70ch;color:var(--ink-muted)"></div>
     <nav style="display:flex;gap:4px;align-items:center;font-size:var(--fs-small)">
       <button class="nav-btn work-nav-btn" onclick="if(currentView!=='home'){navigate('#/','back')}" style="background:none;border:none;color:var(--ink-muted);padding:5px 10px;border-radius:6px;cursor:pointer;font:inherit;font-size:var(--fs-small);line-height:1;transition:background 0.16s ease,color 0.16s ease">Work</button>
       <button id="info-btn" onclick="toggleInfo()" class="nav-btn" style="background:none;border:none;color:var(--ink);padding:5px 10px;border-radius:6px;font:inherit;font-size:var(--fs-small);line-height:1;transition:background 0.16s ease">
         <span id="info-label">Info</span>
       </button>
-      <a id="contact-cta" href="mailto:" class="contact-cta">Get in touch</a>
       <button id="dark-toggle" onclick="toggleDarkMode()" title="Toggle dark mode">
         <span id="dark-icon" style="display:flex;align-items:center"></span>
       </button>
@@ -1179,8 +1169,6 @@ function renderHeader() {
   el.textContent = content.name;
   if (dot) el.prepend(dot);
   el.onclick = (e) => { e.preventDefault(); if (!editMode) navigate('#/'); };
-  const cta = document.getElementById('contact-cta');
-  if (cta && content.contactEmail) cta.href = 'mailto:' + content.contactEmail;
 }
 
 function renderFooter() {
@@ -1316,11 +1304,10 @@ function renderInfoOverlay() {
 }
 
 function setCarouselAvail() {
-  const header  = document.getElementById('site-header');
-  const bar     = document.getElementById('sticky-bottom');
-  const headerH = header ? header.getBoundingClientRect().bottom : 60;
-  const barH    = bar    ? bar.offsetHeight : 40;
-  const avail   = window.innerHeight - headerH - barH;
+  const bar  = document.getElementById('sticky-bottom');
+  const barH = bar ? bar.offsetHeight : 40;
+  // wrap starts at document y=0 (behind sticky header); just subtract the fixed bottom bar
+  const avail = window.innerHeight - barH;
   document.getElementById('home-carousel-wrap').style.setProperty('--carousel-avail', avail + 'px');
 }
 
@@ -1416,13 +1403,13 @@ function renderGrid(projects) {
 
     const titleEl = document.createElement('div');
     titleEl.className = 'c-title';
-    const raw = p.descriptor || p.title || '';
-    titleEl.textContent = '• ' + raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
+    const clientRaw = p.client || p.title || '';
+    titleEl.textContent = '• ' + clientRaw;
     labels.appendChild(titleEl);
 
     const catEl = document.createElement('div');
     catEl.className = 'c-cat';
-    catEl.textContent = p.role || '';
+    catEl.textContent = p.descriptor || p.role || '';
     if (editMode) {
       catEl.contentEditable = true;
       catEl.dataset.ed = '';
