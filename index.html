@@ -523,24 +523,14 @@ body.is-home #home-intro{display:block}
 [data-placeholder]:empty::before{content:attr(data-placeholder);color:var(--ink-muted);opacity:.7}
 #cta-btn{color:var(--ink)!important;text-decoration:none;white-space:nowrap;position:relative;--scribble:#FF5A1F}
 #cta-btn:hover{background:none!important}
-#cta-btn .tow{position:absolute;left:8px;right:6px;top:calc(100% - 3px);height:10px;pointer-events:none}
-#cta-btn .plane{position:absolute;left:0;top:0;width:32px;height:14px;overflow:visible;opacity:0;offset-anchor:1.4px 2.4px;offset-rotate:0deg;offset-distance:0%;fill:none;stroke:var(--scribble);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
-#cta-btn .plane *{vector-effect:non-scaling-stroke}
-#cta-btn .plane .prop{transform-box:fill-box;transform-origin:center}
-#cta-btn:hover .plane,#cta-btn:focus-visible .plane{animation:plane-tow .7s cubic-bezier(.65,0,.25,1) forwards,plane-pitch .5s ease-in-out infinite alternate}
-#cta-btn:hover .plane .prop,#cta-btn:focus-visible .plane .prop{animation:prop-spin .07s linear infinite alternate}
-@keyframes plane-tow{0%{offset-distance:0%;opacity:0}8%{opacity:1}86%{opacity:1}100%{offset-distance:100%;opacity:0}}
-@keyframes plane-pitch{from{rotate:-3deg}to{rotate:3deg}}
-@keyframes prop-spin{from{scale:1 1}to{scale:1 .15}}
-@media (prefers-reduced-motion:reduce){#cta-btn .plane{display:none}}
+#cta-btn .scribble{position:absolute;left:8px;right:6px;top:calc(100% - 3px);width:calc(100% - 14px);height:10px;overflow:visible;pointer-events:none}
+#cta-btn .scribble path,#cta-btn .scribble circle{fill:none;stroke:var(--scribble);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#cta-btn .scribble .flight{stroke-dasharray:0 9999}
+#cta-btn .scribble .plane{opacity:0}
 #info-close{position:fixed;top:14px;right:var(--page-margin);width:44px;height:44px;padding:8px;background:none;border:none;color:var(--ink);cursor:pointer;z-index:2;transition:transform .35s cubic-bezier(.65,0,.25,1)}
 #info-close svg{width:100%;height:100%;display:block;overflow:visible}
 #info-close path{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;vector-effect:non-scaling-stroke}
 #info-close:hover{transform:rotate(90deg)}
-#cta-btn .scribble{position:absolute;left:8px;right:6px;top:calc(100% - 3px);width:calc(100% - 14px);height:10px;overflow:visible;pointer-events:none}
-#cta-btn .scribble path{fill:none;stroke:var(--scribble);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset .45s cubic-bezier(.55,0,.45,1)}
-#cta-btn:hover .scribble path,#cta-btn:focus-visible .scribble path{stroke-dashoffset:0;transition-duration:.7s;transition-timing-function:cubic-bezier(.65,0,.25,1)}
-@media (prefers-reduced-motion:reduce){#cta-btn .scribble path{transition:none}}
 @media(max-width:768px){
   .oc-cols{grid-template-columns:1fr}
   #proj-hero-img{width:100%;height:auto}
@@ -578,7 +568,7 @@ body.is-home #home-intro{display:block}
       <button id="info-btn" onclick="toggleInfo()" class="nav-btn" style="background:none;border:none;color:var(--ink);padding:5px 10px;border-radius:6px;font:inherit;font-size:var(--fs-small);line-height:1;transition:background 0.16s ease">
         <span id="info-label">Info</span>
       </button>
-      <a id="cta-btn" class="nav-btn" href="mailto:contact@danielsans.net" onclick="trackLead('header')"><span>Start a project</span><svg class="scribble" viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 9C9 9.5 12 3.5 20 3.2S29 11.5 38 10.4C44 9.6 46 6.2 52 6.4S60 9.8 66 9.6C74 9.3 76 1.6 86 2S94 12 103 10.6S113 5.2 118 6.4"/></svg><span class="tow" aria-hidden="true"><svg class="plane" viewBox="-6 0 46 20"><path class="rope" d="M5.4 9.6C2.4 8.4-.6 5.8-4 3.4"/><path d="M5 10.4C11 11.6 24 12 30.5 11.1 33.2 10.6 34.4 9.2 34 7.9 33.5 6.7 30.5 6.4 26.5 6.5L14.5 7.1 8 3.4H5.6L6.4 7.6 5 10.4Z"/><path d="M20.5 6.9C21.4 4.6 24.4 4.3 26 6.5"/><path d="M14.8 10.9C18 13.4 24.5 13.4 27.6 10.6"/><path d="M3.8 8.4H10.5"/><path d="M24.3 12.2 25 14.8"/><circle cx="25.4" cy="15.9" r="1.1"/><circle cx="34.6" cy="8.6" r="0.8"/><path class="prop" d="M35 3.6V13.6"/></svg></span></a>
+      <a id="cta-btn" class="nav-btn" href="mailto:contact@danielsans.net" onclick="trackLead('header')"><span>Start a project</span><svg class="scribble" aria-hidden="true"><path class="flight"/><g class="plane"><path d="M5 10.4C11 11.6 24 12 30.5 11.1 33.2 10.6 34.4 9.2 34 7.9 33.5 6.7 30.5 6.4 26.5 6.5L14.5 7.1 8 3.4H5.6L6.4 7.6 5 10.4Z"/><path d="M20.5 6.9C21.4 4.6 24.4 4.3 26 6.5"/><path d="M14.8 10.9C18 13.4 24.5 13.4 27.6 10.6"/><path d="M3.8 8.4H10.5"/><path d="M24.3 12.2 25 14.8"/><circle cx="25.4" cy="15.9" r="1.1"/><path class="prop" d="M35 3.6V13.6"/></g></svg></a>
       <button id="dark-toggle" onclick="toggleDarkMode()" title="Toggle dark mode">
         <span id="dark-icon" style="display:flex;align-items:center"></span>
       </button>
@@ -1948,19 +1938,86 @@ function setImgSrc(img, url, sizes) {
   }
 }
 
-// Plane follows the same swooping path as the CTA underline, scaled to its real size.
-function fitFlightPath() {
-  const tow = document.querySelector('#cta-btn .tow');
-  const line = document.querySelector('#cta-btn .scribble path');
-  const plane = document.querySelector('#cta-btn .plane');
-  if (!tow || !line || !plane || !tow.offsetWidth) return;
-  const sx = tow.offsetWidth / 120, sy = tow.offsetHeight / 14;
-  let i = 0;
-  const d = line.getAttribute('d').replace(/-?\d*\.?\d+/g, n => (+n * (i++ % 2 ? sy : sx)).toFixed(2));
-  plane.style.offsetPath = `path('${d}')`;
+// CTA hover: a line-art plane draws its own flight path, then lets go and climbs away.
+// Path is authored in a 120×14 box and rescaled to the underline's real pixel size.
+const FLIGHT_PATH = 'M2 9C9 9.5 12 3.5 20 3.2S29 11.5 38 10.4C44 9.6 46 6.2 52 6.4S60 9.8 66 9.6C74 9.3 76 1.6 86 2S94 12 103 10.6S113 5.2 118 6.4';
+function initFlightCta() {
+  const a = document.getElementById('cta-btn');
+  if (!a || a._flight) return;
+  const svg = a.querySelector('.scribble');
+  const line = svg.querySelector('.flight');
+  const plane = svg.querySelector('.plane');
+  const prop = plane.querySelector('.prop');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TOW_MS = 750, RELEASE_MS = 650, RETRACT_MS = 320;
+  const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  let L = 0, t = 0, mode = 'idle', start = 0, from = 0, raf = null, rel = 0;
+
+  const fit = () => {
+    const W = svg.clientWidth, H = svg.clientHeight;
+    if (!W) return;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    let i = 0;
+    line.setAttribute('d', FLIGHT_PATH.replace(/-?\d*\.?\d+/g, n => (+n * (i++ % 2 ? H / 14 : W / 120)).toFixed(2)));
+    L = line.getTotalLength();
+    line.style.strokeDasharray = L + ' ' + L;
+    paint(performance.now());
+  };
+
+  const planeAt = (dist, now, dx, dy, tilt, opacity) => {
+    const d = Math.max(0.5, Math.min(L, dist));
+    const p = line.getPointAtLength(d), q = line.getPointAtLength(Math.max(0, d - 3));
+    const ang = Math.atan2(p.y - q.y, p.x - q.x) * 57.3 * 0.5 + Math.sin(now / 90) * 2.5 + tilt;
+    plane.setAttribute('transform', `translate(${(p.x + dx).toFixed(2)} ${(p.y + dy).toFixed(2)}) rotate(${ang.toFixed(2)}) scale(.62) translate(-5 -10.4)`);
+    plane.style.opacity = opacity;
+    prop.setAttribute('transform', `translate(35 8.6) scale(1 ${(0.25 + Math.abs(Math.sin(now / 18)) * 0.75).toFixed(2)}) translate(-35 -8.6)`);
+  };
+
+  function paint(now) {
+    line.style.strokeDashoffset = (L * (1 - ease(t))).toFixed(2);
+    if (mode === 'tow') planeAt(L * ease(t), now, 0, 0, 0, Math.min(1, t * 8));
+    else if (mode === 'release' || mode === 'gone') {
+      const r = ease(Math.min(1, rel));
+      planeAt(L, now, r * 22, -r * 20, -r * 28, 1 - r);
+    } else plane.style.opacity = 0;
+  }
+
+  function frame(now) {
+    const k = (now - start);
+    if (mode === 'tow') {
+      t = Math.min(1, from + (1 - from) * Math.min(1, k / (TOW_MS * (1 - from) || 1)));
+      if (t >= 1) { mode = 'release'; start = now; rel = 0; }
+    } else if (mode === 'release') {
+      rel = k / RELEASE_MS;
+      if (rel >= 1) { mode = 'gone'; rel = 1; }
+    } else if (mode === 'retract') {
+      t = Math.max(0, from * (1 - k / (RETRACT_MS * from || 1)));
+      if (t <= 0) mode = 'idle';
+    }
+    paint(now);
+    raf = (mode === 'idle' || mode === 'gone') ? null : requestAnimationFrame(frame);
+  }
+  const run = m => { mode = m; from = t; start = performance.now(); if (!raf) raf = requestAnimationFrame(frame); };
+
+  const enter = () => {
+    if (!L) fit();
+    if (reduced) { t = 1; mode = 'gone'; rel = 1; paint(0); return; }
+    if (mode === 'tow' || mode === 'release' || mode === 'gone') return;
+    run('tow');
+  };
+  const leave = () => {
+    if (reduced) { t = 0; mode = 'idle'; paint(0); return; }
+    run('retract');
+  };
+  a.addEventListener('mouseenter', enter);
+  a.addEventListener('focus', enter);
+  a.addEventListener('mouseleave', leave);
+  a.addEventListener('blur', leave);
+  window.addEventListener('resize', fit, { passive: true });
+  if (document.fonts) document.fonts.ready.then(fit);
+  fit();
+  a._flight = true;
 }
-window.addEventListener('resize', fitFlightPath, { passive: true });
-if (document.fonts) document.fonts.ready.then(fitFlightPath);
 
 // ─── Lead tracking ────────────────────────────────────────────────────────────
 function ctaHref(proj) {
@@ -3161,7 +3218,7 @@ function init() {
   currentProjectId = r.id;
   render();
   updateMeta();
-  fitFlightPath();
+  initFlightCta();
   clockTimer = setInterval(updateClock, 1000);
   setTimeout(updateClock, 50);
   window.addEventListener('resize', () => { if (currentView === 'home') setCarouselAvail(); }, { passive: true });
