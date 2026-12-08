@@ -1938,9 +1938,7 @@ function setImgSrc(img, url, sizes) {
   }
 }
 
-// CTA hover: a line-art plane draws its own flight path, then lets go and climbs away.
-// Path is authored in a 120×14 box and rescaled to the underline's real pixel size.
-const FLIGHT_PATH = 'M2 9C9 9.5 12 3.5 20 3.2S29 11.5 38 10.4C44 9.6 46 6.2 52 6.4S60 9.8 66 9.6C74 9.3 76 1.6 86 2S94 12 103 10.6S113 5.2 118 6.4';
+// CTA hover: a line-art plane tows a gently rippling line, then lets go and climbs away.
 function initFlightCta() {
   const a = document.getElementById('cta-btn');
   if (!a || a._flight) return;
@@ -1949,59 +1947,73 @@ function initFlightCta() {
   const plane = svg.querySelector('.plane');
   const prop = plane.querySelector('.prop');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const TOW_MS = 750, RELEASE_MS = 650, RETRACT_MS = 320;
+  const TOW_MS = 750, RELEASE_MS = 650, RETRACT_MS = 320, WAVE = 1.7, STEPS = 48;
   const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-  let L = 0, t = 0, mode = 'idle', start = 0, from = 0, raf = null, rel = 0;
+  let W = 0, H = 0, L = 0, t = 0, rel = 0, wave = 0, mode = 'idle', start = 0, from = 0, raf = null;
 
-  const fit = () => {
-    const W = svg.clientWidth, H = svg.clientHeight;
-    if (!W) return;
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    let i = 0;
-    line.setAttribute('d', FLIGHT_PATH.replace(/-?\d*\.?\d+/g, n => (+n * (i++ % 2 ? H / 14 : W / 120)).toFixed(2)));
+  const shape = now => {
+    let d = '';
+    for (let i = 0; i <= STEPS; i++) {
+      const u = i / STEPS;
+      const y = H / 2 + Math.sin(u * Math.PI * 1.2 + 0.3) * 0.9 + wave * Math.sin(u * Math.PI * 5 - now / 110) * (0.35 + 0.65 * u);
+      d += (i ? 'L' : 'M') + (2 + u * (W - 4)).toFixed(2) + ' ' + y.toFixed(2);
+    }
+    line.setAttribute('d', d);
     L = line.getTotalLength();
     line.style.strokeDasharray = L + ' ' + L;
-    paint(performance.now());
   };
 
   const planeAt = (dist, now, dx, dy, tilt, opacity) => {
     const d = Math.max(0.5, Math.min(L, dist));
     const p = line.getPointAtLength(d), q = line.getPointAtLength(Math.max(0, d - 3));
-    const ang = Math.atan2(p.y - q.y, p.x - q.x) * 57.3 * 0.5 + Math.sin(now / 90) * 2.5 + tilt;
+    const ang = Math.atan2(p.y - q.y, p.x - q.x) * 57.3 * 0.6 + Math.sin(now / 90) * 2.5 + tilt;
     plane.setAttribute('transform', `translate(${(p.x + dx).toFixed(2)} ${(p.y + dy).toFixed(2)}) rotate(${ang.toFixed(2)}) scale(.62) translate(-5 -10.4)`);
     plane.style.opacity = opacity;
     prop.setAttribute('transform', `translate(35 8.6) scale(1 ${(0.25 + Math.abs(Math.sin(now / 18)) * 0.75).toFixed(2)}) translate(-35 -8.6)`);
   };
 
-  function paint(now) {
+  const paint = now => {
+    if (!W) return;
+    shape(now);
     line.style.strokeDashoffset = (L * (1 - ease(t))).toFixed(2);
     if (mode === 'tow') planeAt(L * ease(t), now, 0, 0, 0, Math.min(1, t * 8));
-    else if (mode === 'release' || mode === 'gone') {
+    else if (mode === 'release' || (mode === 'gone' && rel < 1)) {
       const r = ease(Math.min(1, rel));
       planeAt(L, now, r * 22, -r * 20, -r * 28, 1 - r);
     } else plane.style.opacity = 0;
-  }
+  };
+
+  const fit = () => {
+    W = svg.clientWidth; H = svg.clientHeight;
+    if (!W) return;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    paint(performance.now());
+  };
 
   function frame(now) {
-    const k = (now - start);
+    const k = now - start;
     if (mode === 'tow') {
       t = Math.min(1, from + (1 - from) * Math.min(1, k / (TOW_MS * (1 - from) || 1)));
       if (t >= 1) { mode = 'release'; start = now; rel = 0; }
     } else if (mode === 'release') {
-      rel = k / RELEASE_MS;
-      if (rel >= 1) { mode = 'gone'; rel = 1; }
+      rel = Math.min(1, k / RELEASE_MS);
+      if (rel >= 1) mode = 'gone';
     } else if (mode === 'retract') {
       t = Math.max(0, from * (1 - k / (RETRACT_MS * from || 1)));
       if (t <= 0) mode = 'idle';
     }
+    const target = (mode === 'tow' || mode === 'release') ? WAVE : 0;
+    wave += (target - wave) * 0.06;
     paint(now);
-    raf = (mode === 'idle' || mode === 'gone') ? null : requestAnimationFrame(frame);
+    const settled = (mode === 'idle' || mode === 'gone') && wave < 0.02;
+    if (settled) { wave = 0; paint(now); raf = null; }
+    else raf = requestAnimationFrame(frame);
   }
   const run = m => { mode = m; from = t; start = performance.now(); if (!raf) raf = requestAnimationFrame(frame); };
 
   const enter = () => {
-    if (!L) fit();
-    if (reduced) { t = 1; mode = 'gone'; rel = 1; paint(0); return; }
+    if (!W) fit();
+    if (reduced) { t = 1; rel = 1; mode = 'gone'; paint(0); return; }
     if (mode === 'tow' || mode === 'release' || mode === 'gone') return;
     run('tow');
   };
