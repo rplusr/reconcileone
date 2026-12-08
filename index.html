@@ -523,21 +523,21 @@ body.is-home #home-intro{display:block}
 [data-placeholder]:empty::before{content:attr(data-placeholder);color:var(--ink-muted);opacity:.7}
 #cta-btn{color:var(--ink)!important;text-decoration:none;white-space:nowrap;position:relative;--scribble:#FF5A1F}
 #cta-btn:hover{background:none!important}
-#cta-btn .tow{position:absolute;left:8px;right:6px;top:calc(100% + 1.5px);height:0;pointer-events:none}
-#cta-btn .plane{position:absolute;left:0;top:0;width:32px;height:14px;overflow:visible;opacity:0;transform:translate(-1.4px,-1.5px);fill:none;stroke:var(--scribble);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+#cta-btn .tow{position:absolute;left:8px;right:6px;top:calc(100% - 3px);height:10px;pointer-events:none}
+#cta-btn .plane{position:absolute;left:0;top:0;width:32px;height:14px;overflow:visible;opacity:0;offset-anchor:1.4px 2.4px;offset-rotate:0deg;offset-distance:0%;fill:none;stroke:var(--scribble);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
 #cta-btn .plane *{vector-effect:non-scaling-stroke}
 #cta-btn .plane .prop{transform-box:fill-box;transform-origin:center}
 #cta-btn:hover .plane,#cta-btn:focus-visible .plane{animation:plane-tow .7s cubic-bezier(.65,0,.25,1) forwards,plane-pitch .5s ease-in-out infinite alternate}
 #cta-btn:hover .plane .prop,#cta-btn:focus-visible .plane .prop{animation:prop-spin .07s linear infinite alternate}
-@keyframes plane-tow{0%{left:0;opacity:0}10%{opacity:1}82%{opacity:1}100%{left:calc(100% + 18px);opacity:0}}
-@keyframes plane-pitch{from{rotate:-4deg;translate:0 .6px}to{rotate:3deg;translate:0 -.6px}}
+@keyframes plane-tow{0%{offset-distance:0%;opacity:0}8%{opacity:1}86%{opacity:1}100%{offset-distance:100%;opacity:0}}
+@keyframes plane-pitch{from{rotate:-3deg}to{rotate:3deg}}
 @keyframes prop-spin{from{scale:1 1}to{scale:1 .15}}
 @media (prefers-reduced-motion:reduce){#cta-btn .plane{display:none}}
 #info-close{position:fixed;top:14px;right:var(--page-margin);width:44px;height:44px;padding:8px;background:none;border:none;color:var(--ink);cursor:pointer;z-index:2;transition:transform .35s cubic-bezier(.65,0,.25,1)}
 #info-close svg{width:100%;height:100%;display:block;overflow:visible}
 #info-close path{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;vector-effect:non-scaling-stroke}
 #info-close:hover{transform:rotate(90deg)}
-#cta-btn .scribble{position:absolute;left:8px;right:6px;top:calc(100% - 1px);width:calc(100% - 14px);height:5px;overflow:visible;pointer-events:none}
+#cta-btn .scribble{position:absolute;left:8px;right:6px;top:calc(100% - 3px);width:calc(100% - 14px);height:10px;overflow:visible;pointer-events:none}
 #cta-btn .scribble path{fill:none;stroke:var(--scribble);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset .45s cubic-bezier(.55,0,.45,1)}
 #cta-btn:hover .scribble path,#cta-btn:focus-visible .scribble path{stroke-dashoffset:0;transition-duration:.7s;transition-timing-function:cubic-bezier(.65,0,.25,1)}
 @media (prefers-reduced-motion:reduce){#cta-btn .scribble path{transition:none}}
@@ -578,7 +578,7 @@ body.is-home #home-intro{display:block}
       <button id="info-btn" onclick="toggleInfo()" class="nav-btn" style="background:none;border:none;color:var(--ink);padding:5px 10px;border-radius:6px;font:inherit;font-size:var(--fs-small);line-height:1;transition:background 0.16s ease">
         <span id="info-label">Info</span>
       </button>
-      <a id="cta-btn" class="nav-btn" href="mailto:contact@danielsans.net" onclick="trackLead('header')"><span>Start a project</span><svg class="scribble" viewBox="0 0 120 10" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 5Q6.5 0.5 11 5T20 5T29 5T38 5T47 5T56 5T65 5T74 5T83 5T92 5T101 5T110 5T118 5"/></svg><span class="tow" aria-hidden="true"><svg class="plane" viewBox="-6 0 46 20"><path class="rope" d="M5.4 9.6C2.4 8.4-.6 5.8-4 3.4"/><path d="M5 10.4C11 11.6 24 12 30.5 11.1 33.2 10.6 34.4 9.2 34 7.9 33.5 6.7 30.5 6.4 26.5 6.5L14.5 7.1 8 3.4H5.6L6.4 7.6 5 10.4Z"/><path d="M20.5 6.9C21.4 4.6 24.4 4.3 26 6.5"/><path d="M14.8 10.9C18 13.4 24.5 13.4 27.6 10.6"/><path d="M3.8 8.4H10.5"/><path d="M24.3 12.2 25 14.8"/><circle cx="25.4" cy="15.9" r="1.1"/><circle cx="34.6" cy="8.6" r="0.8"/><path class="prop" d="M35 3.6V13.6"/></svg></span></a>
+      <a id="cta-btn" class="nav-btn" href="mailto:contact@danielsans.net" onclick="trackLead('header')"><span>Start a project</span><svg class="scribble" viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 9C9 9.5 12 3.5 20 3.2S29 11.5 38 10.4C44 9.6 46 6.2 52 6.4S60 9.8 66 9.6C74 9.3 76 1.6 86 2S94 12 103 10.6S113 5.2 118 6.4"/></svg><span class="tow" aria-hidden="true"><svg class="plane" viewBox="-6 0 46 20"><path class="rope" d="M5.4 9.6C2.4 8.4-.6 5.8-4 3.4"/><path d="M5 10.4C11 11.6 24 12 30.5 11.1 33.2 10.6 34.4 9.2 34 7.9 33.5 6.7 30.5 6.4 26.5 6.5L14.5 7.1 8 3.4H5.6L6.4 7.6 5 10.4Z"/><path d="M20.5 6.9C21.4 4.6 24.4 4.3 26 6.5"/><path d="M14.8 10.9C18 13.4 24.5 13.4 27.6 10.6"/><path d="M3.8 8.4H10.5"/><path d="M24.3 12.2 25 14.8"/><circle cx="25.4" cy="15.9" r="1.1"/><circle cx="34.6" cy="8.6" r="0.8"/><path class="prop" d="M35 3.6V13.6"/></svg></span></a>
       <button id="dark-toggle" onclick="toggleDarkMode()" title="Toggle dark mode">
         <span id="dark-icon" style="display:flex;align-items:center"></span>
       </button>
@@ -1948,6 +1948,20 @@ function setImgSrc(img, url, sizes) {
   }
 }
 
+// Plane follows the same swooping path as the CTA underline, scaled to its real size.
+function fitFlightPath() {
+  const tow = document.querySelector('#cta-btn .tow');
+  const line = document.querySelector('#cta-btn .scribble path');
+  const plane = document.querySelector('#cta-btn .plane');
+  if (!tow || !line || !plane || !tow.offsetWidth) return;
+  const sx = tow.offsetWidth / 120, sy = tow.offsetHeight / 14;
+  let i = 0;
+  const d = line.getAttribute('d').replace(/-?\d*\.?\d+/g, n => (+n * (i++ % 2 ? sy : sx)).toFixed(2));
+  plane.style.offsetPath = `path('${d}')`;
+}
+window.addEventListener('resize', fitFlightPath, { passive: true });
+if (document.fonts) document.fonts.ready.then(fitFlightPath);
+
 // ─── Lead tracking ────────────────────────────────────────────────────────────
 function ctaHref(proj) {
   const email = content.contactEmail || 'contact@danielsans.net';
@@ -3147,6 +3161,7 @@ function init() {
   currentProjectId = r.id;
   render();
   updateMeta();
+  fitFlightPath();
   clockTimer = setInterval(updateClock, 1000);
   setTimeout(updateClock, 50);
   window.addEventListener('resize', () => { if (currentView === 'home') setCarouselAvail(); }, { passive: true });
