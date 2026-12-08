@@ -38,7 +38,6 @@
 @font-face{font-family:"BDO Grotesk";src:url("/fonts/BDOGrotesk-Light.woff2") format("woff2");font-weight:300;font-style:normal;font-display:swap}
 @font-face{font-family:"BDO Grotesk";src:url("/fonts/BDOGrotesk-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"BDO Grotesk";src:url("/fonts/BDOGrotesk-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
-@font-face{font-family:"BDO Grotesk";src:url("/fonts/BDOGrotesk-DemiBold.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
 @font-face{font-family:"BDO Grotesk";src:url("/fonts/BDOGrotesk-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
 *,*::before,*::after{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 
@@ -140,7 +139,8 @@ body.is-home #home-view>section#work{flex:1;min-height:0;display:flex;flex-direc
     opacity:0.35
   }
   .carousel-card{transition:opacity 0.35s ease}
-  body.carousel-hover .carousel-card:not(.is-hovered){opacity:0.55}
+  body.carousel-hover #home-carousel-wrap:not(.gl-on) .carousel-card:not(.is-hovered) .c-img{filter:grayscale(1);opacity:.85}
+  .carousel-card .c-img{transition:filter .35s ease,opacity .35s ease}
 }
 
 /* Each card = image box + descriptor below */
@@ -641,11 +641,11 @@ body.is-home #home-intro{display:block}
       <div id="proj-nav" style="display:flex;justify-content:space-between;gap:var(--space-5);margin-top:144px">
         <a id="proj-prev" href="#" onclick="handleProjNav(event,'prev')" class="pn-link" style="display:flex;flex-direction:column;gap:6px;color:var(--ink);text-decoration:none;max-width:45%;transition:opacity 0.2s">
           <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:0.04em;color:var(--ink-muted)">← Previous</span>
-          <span id="proj-prev-title" style="font-size:var(--fs-heading);font-weight:600;letter-spacing:-0.03em"></span>
+          <span id="proj-prev-title" style="font-size:var(--fs-heading);font-weight:700;letter-spacing:-0.03em"></span>
         </a>
         <a id="proj-next" href="#" onclick="handleProjNav(event,'next')" class="pn-link" style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;text-align:right;color:var(--ink);text-decoration:none;max-width:45%;transition:opacity 0.2s">
           <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:0.04em;color:var(--ink-muted)">Next →</span>
-          <span id="proj-next-title" style="font-size:var(--fs-heading);font-weight:600;letter-spacing:-0.03em"></span>
+          <span id="proj-next-title" style="font-size:var(--fs-heading);font-weight:700;letter-spacing:-0.03em"></span>
         </a>
       </div>
     </main>
@@ -687,7 +687,7 @@ body.is-home #home-intro{display:block}
       <div id="info-contact-row" class="info-anim" style="display:flex;flex-wrap:wrap;gap:var(--space-5)">
         <div style="display:flex;flex-direction:column;gap:8px;min-width:160px">
           <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:0.04em;color:var(--ink-muted)">Contact</span>
-          <a id="info-email" class="hover-ul" style="font-size:var(--fs-small);font-weight:600;color:var(--ink)"></a>
+          <a id="info-email" class="hover-ul" style="font-size:var(--fs-small);font-weight:700;color:var(--ink)"></a>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px">
           <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:0.04em;color:var(--ink-muted)">Elsewhere</span>
@@ -714,7 +714,7 @@ body.is-home #home-intro{display:block}
 
 <!-- Edit Toolbar — only shown when edit-authenticated -->
 <div id="toolbar" style="display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:90;gap:6px;align-items:center;background:var(--ink);color:#fff;border-radius:999px;padding:7px 8px;box-shadow:0 6px 24px rgba(0,0,0,.18)">
-  <button id="edit-btn" onclick="toggleEdit()" style="background:transparent;color:#fff;border:none;font:inherit;font-size:12px;cursor:pointer;padding:6px 12px;border-radius:999px;font-weight:600;transition:background 0.15s">Edit</button>
+  <button id="edit-btn" onclick="toggleEdit()" style="background:transparent;color:#fff;border:none;font:inherit;font-size:12px;cursor:pointer;padding:6px 12px;border-radius:999px;font-weight:700;transition:background 0.15s">Edit</button>
   <span id="save-status" style="display:none;font-size:11px;padding:0 8px;opacity:0;transition:opacity 0.3s"></span>
   <div id="toolbar-extras" style="display:none;gap:6px;align-items:center">
     <span style="width:1px;height:18px;background:rgba(255,255,255,.25);display:block"></span>
@@ -1338,7 +1338,7 @@ function renderInfoOverlay() {
       const labelEl = document.createElement('span');
       labelEl.contentEditable = true;
       labelEl.textContent = s.label;
-      labelEl.style.cssText = 'font-size:var(--fs-small);font-weight:600';
+      labelEl.style.cssText = 'font-size:var(--fs-small);font-weight:700';
       labelEl.dataset.ed = '';
       labelEl.addEventListener('blur', () => {
         content.socials[i].label = labelEl.textContent.trim();
@@ -2056,16 +2056,19 @@ const GLC = (() => {
     uniform vec4 u_rect;
     uniform float u_vel;
     varying vec2 v_uv;
+    varying vec2 v_scr;
     void main() {
       vec2 p = u_rect.xy + a_uv * u_rect.zw;
+      vec2 n = p / u_res;
       float s = abs(u_vel);
-      p.x -= sin(a_uv.y * 3.14159) * u_vel * 30.0;
-      p.y += sin(a_uv.x * 3.14159) * s * 18.0;
-      vec2 c = u_rect.xy + u_rect.zw * 0.5;
-      p = c + (p - c) * (1.0 - 0.035 * s);
+      // Deform the whole row as one sheet in screen space, so every image moves together.
+      p.x += (n.y - 0.5) * -u_vel * 70.0;
+      p.x = u_res.x * 0.5 + (p.x - u_res.x * 0.5) * (1.0 + 0.035 * s);
+      p.y -= sin(n.x * 3.14159) * s * 20.0;
       vec2 clip = p / u_res * 2.0 - 1.0;
       gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
       v_uv = a_uv;
+      v_scr = n;
     }`;
   const FS = `
     precision mediump float;
@@ -2074,24 +2077,26 @@ const GLC = (() => {
     uniform float u_time;
     uniform float u_alpha;
     uniform float u_hover;
+    uniform float u_dim;
     uniform vec4 u_cover;
     varying vec2 v_uv;
+    varying vec2 v_scr;
     void main() {
       vec2 uv = v_uv;
       float s = abs(u_velf);
-      uv.x += sin(uv.y * 16.0 + u_time * 5.0) * 0.007 * s;
-      uv.y += sin(uv.x * 11.0 + u_time * 4.0) * 0.004 * s;
-      uv = (uv - 0.5) * (1.0 - 0.07 * s - 0.035 * u_hover) + 0.5;
+      uv.x += sin(v_scr.y * 14.0 + v_scr.x * 4.0 - u_time * 5.0) * 0.006 * s;
+      uv = (uv - 0.5) * (1.0 - 0.035 * u_hover) + 0.5;
       vec2 t = uv * u_cover.xy + u_cover.zw;
-      float shift = 0.014 * u_velf;
-      vec4 base = texture2D(u_tex, t);
-      float r = texture2D(u_tex, t + vec2(shift, 0.0)).r;
-      float b = texture2D(u_tex, t - vec2(shift, 0.0)).b;
-      gl_FragColor = vec4(r, base.g, b, 1.0) * u_alpha;
+      float shift = 0.012 * u_velf;
+      vec3 c = vec3(texture2D(u_tex, t + vec2(shift, 0.0)).r, texture2D(u_tex, t).g, texture2D(u_tex, t - vec2(shift, 0.0)).b);
+      float g = dot(c, vec3(0.299, 0.587, 0.114));
+      c = mix(c, vec3(g) * 0.9 + 0.06, u_dim * 0.9);
+      gl_FragColor = vec4(c, 1.0) * u_alpha;
     }`;
   let gl = null, canvas, loc = {}, wrap, grid, raf = null, velS = 0, dpr = 1, failed = false;
   const textures = new Map();
   const hover = new WeakMap();
+  const dim = new WeakMap();
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function setup() {
@@ -2127,7 +2132,7 @@ const GLC = (() => {
     gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
-    ['u_res', 'u_rect', 'u_vel', 'u_velf', 'u_time', 'u_alpha', 'u_hover', 'u_cover', 'u_tex'].forEach(n => { loc[n] = gl.getUniformLocation(prog, n); });
+    ['u_res', 'u_rect', 'u_vel', 'u_velf', 'u_time', 'u_alpha', 'u_hover', 'u_dim', 'u_cover', 'u_tex'].forEach(n => { loc[n] = gl.getUniformLocation(prog, n); });
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -2189,6 +2194,9 @@ const GLC = (() => {
       let h = hover.get(card) || 0;
       h += ((card.classList.contains('is-hovered') ? 1 : 0) - h) * 0.12;
       hover.set(card, h);
+      let d = dim.get(card) || 0;
+      d += ((document.body.classList.contains('carousel-hover') && !card.classList.contains('is-hovered') ? 1 : 0) - d) * 0.1;
+      dim.set(card, d);
       const boxA = b.width / b.height, texA = t.w / t.h;
       let sx = 1, sy = 1;
       if (texA > boxA) sx = boxA / texA; else sy = texA / boxA;
@@ -2196,6 +2204,7 @@ const GLC = (() => {
       gl.uniform4f(loc.u_rect, b.left - r.left, b.top - r.top, b.width, b.height);
       gl.uniform1f(loc.u_alpha, alpha);
       gl.uniform1f(loc.u_hover, h);
+      gl.uniform1f(loc.u_dim, d);
       gl.bindTexture(gl.TEXTURE_2D, t.tex);
       gl.drawElements(gl.TRIANGLES, SEG * SEG * 6, gl.UNSIGNED_SHORT, 0);
     });
