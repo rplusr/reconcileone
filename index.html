@@ -139,8 +139,7 @@ body.is-home #sticky-bottom{display:none!important}
     opacity:0.35
   }
   .carousel-card{transition:opacity 0.35s ease}
-  body.carousel-hover #home-carousel-wrap:not(.gl-on) .carousel-card:not(.is-hovered) .c-img{filter:grayscale(1);opacity:.85}
-  .carousel-card .c-img{transition:filter .35s ease,opacity .35s ease}
+    .carousel-card .c-img{transition:filter .35s ease,opacity .35s ease}
 }
 
 /* Each card = image box + descriptor below */
@@ -170,7 +169,7 @@ body.is-home #sticky-bottom{display:none!important}
 }
 .carousel-card .c-title{
   display:block;
-  font-size:clamp(1rem,1.15vw,1.25rem);
+  font-size:clamp(0.9375rem,1vw,1.125rem);
   font-weight:700;line-height:1.1;
   letter-spacing:-0.02em;
   color:var(--ink);
@@ -183,8 +182,8 @@ body.is-home #sticky-bottom{display:none!important}
 .carousel-card:hover .c-title{opacity:1}
 .carousel-card .c-cat{
   display:block;
-  margin-top:2px;
-  font-size:clamp(0.875rem,0.95vw,1rem);line-height:1.2;
+  margin-top:6px;
+  font-size:clamp(0.8125rem,0.85vw,0.9375rem);line-height:1.2;
   font-weight:400;
   color:var(--ink-muted);
   white-space:nowrap;
@@ -275,7 +274,7 @@ body[data-edit="true"] .carousel-card{cursor:default}
   #project-sidebar{position:static!important;width:100%!important;flex:none!important;padding-right:0!important}
   #project-blocks{grid-template-columns:1fr!important}
   #project-blocks>div{grid-column:span 1!important}
-  #info-bio{font-size:clamp(1rem,3.8vw,1.15rem)!important;line-height:1.12!important}
+  #info-bio{font-size:clamp(1rem,3.8vw,1.15rem)!important;line-height:1.18!important}
   #home-intro{font-size:clamp(0.9rem,3.2vw,1.05rem)!important;line-height:1.5!important;max-width:100%!important}
   #info-contact-row{flex-direction:column!important}
   #carousel-active-title{font-size:clamp(1.5rem,7vw,2.5rem)!important;bottom:56px!important}
@@ -524,7 +523,11 @@ body.is-home #home-intro{display:block}
 [data-placeholder]:empty::before{content:attr(data-placeholder);color:var(--ink-muted);opacity:.7}
 #cta-btn{color:var(--ink)!important;text-decoration:none;white-space:nowrap;position:relative;--scribble:#FF5A1F}
 #cta-btn:hover{background:none!important}
-#cta-btn .scribble{position:absolute;left:8px;right:6px;top:calc(100% + 1px);width:calc(100% - 14px);height:9px;overflow:visible;pointer-events:none}
+#info-close{position:fixed;top:14px;right:var(--page-margin);width:44px;height:44px;padding:8px;background:none;border:none;color:var(--ink);cursor:pointer;z-index:2;transition:transform .35s cubic-bezier(.65,0,.25,1)}
+#info-close svg{width:100%;height:100%;display:block;overflow:visible}
+#info-close path{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;vector-effect:non-scaling-stroke}
+#info-close:hover{transform:rotate(90deg)}
+#cta-btn .scribble{position:absolute;left:8px;right:6px;top:calc(100% - 1px);width:calc(100% - 14px);height:5px;overflow:visible;pointer-events:none}
 #cta-btn .scribble path{fill:none;stroke:var(--scribble);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset .45s cubic-bezier(.55,0,.45,1)}
 #cta-btn:hover .scribble path,#cta-btn:focus-visible .scribble path{stroke-dashoffset:0;transition-duration:.7s;transition-timing-function:cubic-bezier(.65,0,.25,1)}
 @media (prefers-reduced-motion:reduce){#cta-btn .scribble path{transition:none}}
@@ -565,7 +568,7 @@ body.is-home #home-intro{display:block}
       <button id="info-btn" onclick="toggleInfo()" class="nav-btn" style="background:none;border:none;color:var(--ink);padding:5px 10px;border-radius:6px;font:inherit;font-size:var(--fs-small);line-height:1;transition:background 0.16s ease">
         <span id="info-label">Info</span>
       </button>
-      <a id="cta-btn" class="nav-btn" href="mailto:contact@danielsans.net" onclick="trackLead('header')"><span>Start a project</span><svg class="scribble" viewBox="0 0 120 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 7.5C14 4.6 24 9.4 36 6.8 48 4.2 57 8.9 70 6.6 83 4.3 95 8.4 117 5.9M9 12.2C30 9.6 55 12.8 78 10.6 92 9.3 104 11.6 113 10.9"/></svg></a>
+      <a id="cta-btn" class="nav-btn" href="mailto:contact@danielsans.net" onclick="trackLead('header')"><span>Start a project</span><svg class="scribble" viewBox="0 0 120 10" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 5Q6.5 0.5 11 5T20 5T29 5T38 5T47 5T56 5T65 5T74 5T83 5T92 5T101 5T110 5T118 5"/></svg></a>
       <button id="dark-toggle" onclick="toggleDarkMode()" title="Toggle dark mode">
         <span id="dark-icon" style="display:flex;align-items:center"></span>
       </button>
@@ -658,11 +661,12 @@ body.is-home #home-intro{display:block}
 <!-- Info Overlay -->
 <div id="info-overlay" style="display:none;position:fixed;inset:0;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:70;overflow:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch">
   <div style="padding:0 var(--page-margin)">
+    <button id="info-close" onclick="toggleInfo()" aria-label="Close profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3L21 21M21 3L3 21"/></svg></button>
     <div id="info-header-row" style="padding:12px 0">
       <span id="info-name" style="font-size:var(--fs-small);font-weight:500;letter-spacing:-0.03em;line-height:1"></span>
     </div>
     <div style="display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-4) 0">
-      <div id="info-bio" data-ed class="info-anim" style="font-size:var(--fs-title);font-weight:700;line-height:1.08;letter-spacing:-0.03em;text-wrap:pretty;width:100%;max-width:44ch"></div>
+      <div id="info-bio" data-ed class="info-anim" style="font-size:var(--fs-title);font-weight:700;line-height:1.14;letter-spacing:-0.03em;text-wrap:pretty;width:100%;max-width:44ch"></div>
 
       <!-- PNG sequence / scrollable image strip -->
       <div id="info-sequence" class="info-anim" style="display:flex;gap:0;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;cursor:grab;user-select:none;padding-bottom:4px"></div>
@@ -2197,7 +2201,7 @@ const GLC = (() => {
       h += ((card.classList.contains('is-hovered') ? 1 : 0) - h) * 0.12;
       hover.set(card, h);
       let d = dim.get(card) || 0;
-      d += ((document.body.classList.contains('carousel-hover') && !card.classList.contains('is-hovered') ? 1 : 0) - d) * 0.1;
+      d += (0 - d) * 0.1;
       dim.set(card, d);
       const boxA = b.width / b.height, texA = t.w / t.h;
       let sx = 1, sy = 1;
