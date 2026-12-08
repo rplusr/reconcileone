@@ -29,21 +29,21 @@
 <!-- Structured data -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Dan Elliott","jobTitle":"Designer & Creative Director","description":"Designer and creative director based in Perth, Australia, working with clients across Australia and Asia. Specialising in brand identity, digital design, and creative strategy.","url":"https://danielsans.net","address":{"@type":"PostalAddress","addressLocality":"Perth","addressRegion":"WA","addressCountry":"AU"},"areaServed":["AU","SG","HK","JP","TW","ID","MY","NZ"],"knowsAbout":["Brand Identity","Graphic Design","Digital Design","Creative Direction","Creative Strategy","Typography","Visual Identity"],"sameAs":["https://www.linkedin.com/in/danelliott","https://www.instagram.com/danielsans","https://www.behance.net/danelliott"]}</script>
 <!--/SEO-->
-<link rel="preload" href="/fonts/ABCAreal-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/ABCAreal-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/BDOGrotesk-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/BDOGrotesk-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-B30JSYQ217"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-B30JSYQ217');</script>
 <script defer src="/vendor/anime-3.2.2.min.js"></script>
 <style>
-@font-face{font-family:"Areal";src:url("/fonts/ABCAreal-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:"Areal";src:url("/fonts/ABCAreal-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
-@font-face{font-family:"Areal";src:url("/fonts/ABCAreal-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
-@font-face{font-family:"Areal";src:url("/fonts/ABCAreal-RegularItalic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
-@font-face{font-family:"Areal";src:url("/fonts/ABCAreal-MediumItalic.woff2") format("woff2");font-weight:500;font-style:italic;font-display:swap}
-*,*::before,*::after{letter-spacing:-0.75px!important;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+@font-face{font-family:"BDO Grotesk";src:url("/fonts/BDOGrotesk-Light.woff2") format("woff2");font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:"BDO Grotesk";src:url("/fonts/BDOGrotesk-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"BDO Grotesk";src:url("/fonts/BDOGrotesk-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"BDO Grotesk";src:url("/fonts/BDOGrotesk-DemiBold.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"BDO Grotesk";src:url("/fonts/BDOGrotesk-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+*,*::before,*::after{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 
 :root{
-  --font:"Areal",system-ui,sans-serif;
+  --font:"BDO Grotesk",system-ui,sans-serif;
   --paper:#F3F3F1;--paper-deep:#E7E7E4;--ink:#0E0E0D;--ink-muted:#8E8D89;--line:#D9D9D5;
   --fs-display:clamp(2rem,5vw,4rem);
   --fs-title:clamp(1.3rem,2vw,1.9rem);
@@ -641,11 +641,11 @@ body.is-home #home-intro{display:block}
       <div id="proj-nav" style="display:flex;justify-content:space-between;gap:var(--space-5);margin-top:144px">
         <a id="proj-prev" href="#" onclick="handleProjNav(event,'prev')" class="pn-link" style="display:flex;flex-direction:column;gap:6px;color:var(--ink);text-decoration:none;max-width:45%;transition:opacity 0.2s">
           <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:0.04em;color:var(--ink-muted)">← Previous</span>
-          <span id="proj-prev-title" style="font-size:var(--fs-heading);font-weight:500;letter-spacing:-0.03em"></span>
+          <span id="proj-prev-title" style="font-size:var(--fs-heading);font-weight:600;letter-spacing:-0.03em"></span>
         </a>
         <a id="proj-next" href="#" onclick="handleProjNav(event,'next')" class="pn-link" style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;text-align:right;color:var(--ink);text-decoration:none;max-width:45%;transition:opacity 0.2s">
           <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:0.04em;color:var(--ink-muted)">Next →</span>
-          <span id="proj-next-title" style="font-size:var(--fs-heading);font-weight:500;letter-spacing:-0.03em"></span>
+          <span id="proj-next-title" style="font-size:var(--fs-heading);font-weight:600;letter-spacing:-0.03em"></span>
         </a>
       </div>
     </main>
@@ -687,7 +687,7 @@ body.is-home #home-intro{display:block}
       <div id="info-contact-row" class="info-anim" style="display:flex;flex-wrap:wrap;gap:var(--space-5)">
         <div style="display:flex;flex-direction:column;gap:8px;min-width:160px">
           <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:0.04em;color:var(--ink-muted)">Contact</span>
-          <a id="info-email" class="hover-ul" style="font-size:var(--fs-small);font-weight:500;color:var(--ink)"></a>
+          <a id="info-email" class="hover-ul" style="font-size:var(--fs-small);font-weight:600;color:var(--ink)"></a>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px">
           <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:0.04em;color:var(--ink-muted)">Elsewhere</span>
@@ -714,7 +714,7 @@ body.is-home #home-intro{display:block}
 
 <!-- Edit Toolbar — only shown when edit-authenticated -->
 <div id="toolbar" style="display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:90;gap:6px;align-items:center;background:var(--ink);color:#fff;border-radius:999px;padding:7px 8px;box-shadow:0 6px 24px rgba(0,0,0,.18)">
-  <button id="edit-btn" onclick="toggleEdit()" style="background:transparent;color:#fff;border:none;font:inherit;font-size:12px;cursor:pointer;padding:6px 12px;border-radius:999px;font-weight:500;transition:background 0.15s">Edit</button>
+  <button id="edit-btn" onclick="toggleEdit()" style="background:transparent;color:#fff;border:none;font:inherit;font-size:12px;cursor:pointer;padding:6px 12px;border-radius:999px;font-weight:600;transition:background 0.15s">Edit</button>
   <span id="save-status" style="display:none;font-size:11px;padding:0 8px;opacity:0;transition:opacity 0.3s"></span>
   <div id="toolbar-extras" style="display:none;gap:6px;align-items:center">
     <span style="width:1px;height:18px;background:rgba(255,255,255,.25);display:block"></span>
@@ -1338,7 +1338,7 @@ function renderInfoOverlay() {
       const labelEl = document.createElement('span');
       labelEl.contentEditable = true;
       labelEl.textContent = s.label;
-      labelEl.style.cssText = 'font-size:var(--fs-small);font-weight:500';
+      labelEl.style.cssText = 'font-size:var(--fs-small);font-weight:600';
       labelEl.dataset.ed = '';
       labelEl.addEventListener('blur', () => {
         content.socials[i].label = labelEl.textContent.trim();
