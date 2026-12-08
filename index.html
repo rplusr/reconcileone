@@ -27,19 +27,16 @@
 <!-- Structured data -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Dan Elliott","jobTitle":"Designer & Creative Director","description":"Designer and creative director based in Perth, Australia, working with clients across Australia and Asia. Specialising in brand identity, digital design, and creative strategy.","url":"https://danielsans.net","address":{"@type":"PostalAddress","addressLocality":"Perth","addressRegion":"WA","addressCountry":"AU"},"areaServed":["AU","SG","HK","JP","TW","ID","MY","NZ"],"knowsAbout":["Brand Identity","Graphic Design","Digital Design","Creative Direction","Creative Strategy","Typography","Visual Identity"],"sameAs":["https://www.linkedin.com/in/danelliott","https://www.instagram.com/danielsans","https://www.behance.net/danelliott"]}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preload" href="fonts/TimelessSansVF.woff2" as="font" type="font/woff2" crossorigin>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-B30JSYQ217"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-B30JSYQ217');</script>
 <script defer src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
 <style>
-@font-face{font-family:"Sunday Masthead";src:url("fonts/SundayMasthead-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:"BDO Grotesk";src:url("fonts/BDOGrotesk-Light.woff2") format("woff2");font-weight:300;font-style:normal;font-display:swap}
-@font-face{font-family:"BDO Grotesk";src:url("fonts/BDOGrotesk-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:"BDO Grotesk";src:url("fonts/BDOGrotesk-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
-@font-face{font-family:"BDO Grotesk";src:url("fonts/BDOGrotesk-DemiBold.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
-@font-face{font-family:"BDO Grotesk";src:url("fonts/BDOGrotesk-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Timeless";src:url("fonts/TimelessSansVF.woff2") format("woff2-variations"),url("fonts/TimelessSansVF.woff2") format("woff2");font-weight:300 800;font-style:normal;font-display:swap}
+*,*::before,*::after{letter-spacing:-0.75px!important;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 
 :root{
-  --font:"BDO Grotesk",system-ui,sans-serif;
+  --font:"Timeless",system-ui,sans-serif;
   --paper:#F5F4F1;--paper-deep:#ECEAE4;--ink:#1A1A18;--ink-muted:#767570;--line:#D8D5CD;
   --fs-display:clamp(2rem,5vw,4rem);
   --fs-title:clamp(1.3rem,2vw,1.9rem);
@@ -531,9 +528,9 @@ body.is-home #home-intro{display:block}
       </clipPath>
     </defs>
     <!-- Ghost underlay -->
-    <text id="loader-ghost" x="150" y="32" text-anchor="middle" font-family="'BDO Grotesk',system-ui,sans-serif" font-size="26" font-weight="500" letter-spacing="-0.05em" fill="#1A1A18" opacity="0.09">Dan Elliott</text>
+    <text id="loader-ghost" x="150" y="32" text-anchor="middle" font-family="Timeless,system-ui,sans-serif" font-size="26" font-weight="500" letter-spacing="-0.75" fill="#1A1A18" opacity="0.09">Dan Elliott</text>
     <!-- Revealed fill -->
-    <text id="loader-fill" x="150" y="32" text-anchor="middle" font-family="'BDO Grotesk',system-ui,sans-serif" font-size="26" font-weight="500" letter-spacing="-0.05em" fill="#1A1A18" clip-path="url(#loader-clip)">Dan Elliott</text>
+    <text id="loader-fill" x="150" y="32" text-anchor="middle" font-family="Timeless,system-ui,sans-serif" font-size="26" font-weight="500" letter-spacing="-0.75" fill="#1A1A18" clip-path="url(#loader-clip)">Dan Elliott</text>
   </svg>
 </div>
 <div id="page-curtain" style="position:fixed;inset:0;background:var(--paper);z-index:35;pointer-events:none;transform:scaleY(0);transform-origin:top;will-change:transform"></div>
