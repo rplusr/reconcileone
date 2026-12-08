@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add('js')</script>
+<!--SEO-->
 <title>Dan Elliott — Designer & Creative Director, Perth</title>
 <meta name="description" content="Dan Elliott is a designer and creative director based in Perth, Australia — working with clients across Australia and Asia. Specialising in brand identity, digital design, and creative strategy.">
 <meta name="keywords" content="designer Perth, creative director Perth, Australian designer, brand identity Australia, graphic design Australia, digital design, creative strategy, Dan Elliott, designer Australia, creative director Australia, branding agency Perth, design studio Perth">
@@ -26,18 +28,23 @@
 <meta name="twitter:image" content="https://danielsans.net/og-image.jpg">
 <!-- Structured data -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Dan Elliott","jobTitle":"Designer & Creative Director","description":"Designer and creative director based in Perth, Australia, working with clients across Australia and Asia. Specialising in brand identity, digital design, and creative strategy.","url":"https://danielsans.net","address":{"@type":"PostalAddress","addressLocality":"Perth","addressRegion":"WA","addressCountry":"AU"},"areaServed":["AU","SG","HK","JP","TW","ID","MY","NZ"],"knowsAbout":["Brand Identity","Graphic Design","Digital Design","Creative Direction","Creative Strategy","Typography","Visual Identity"],"sameAs":["https://www.linkedin.com/in/danelliott","https://www.instagram.com/danielsans","https://www.behance.net/danelliott"]}</script>
-<link rel="preconnect" href="https://cdn.jsdelivr.net">
-<link rel="preload" href="fonts/TimelessSansVF.woff2" as="font" type="font/woff2" crossorigin>
+<!--/SEO-->
+<link rel="preload" href="/fonts/ABCAreal-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ABCAreal-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-B30JSYQ217"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-B30JSYQ217');</script>
-<script defer src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
+<script defer src="/vendor/anime-3.2.2.min.js"></script>
 <style>
-@font-face{font-family:"Timeless";src:url("fonts/TimelessSansVF.woff2") format("woff2-variations"),url("fonts/TimelessSansVF.woff2") format("woff2");font-weight:300 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Areal";src:url("/fonts/ABCAreal-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Areal";src:url("/fonts/ABCAreal-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Areal";src:url("/fonts/ABCAreal-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Areal";src:url("/fonts/ABCAreal-RegularItalic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Areal";src:url("/fonts/ABCAreal-MediumItalic.woff2") format("woff2");font-weight:500;font-style:italic;font-display:swap}
 *,*::before,*::after{letter-spacing:-0.75px!important;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 
 :root{
-  --font:"Timeless",system-ui,sans-serif;
-  --paper:#F5F4F1;--paper-deep:#ECEAE4;--ink:#1A1A18;--ink-muted:#767570;--line:#D8D5CD;
+  --font:"Areal",system-ui,sans-serif;
+  --paper:#F3F3F1;--paper-deep:#E7E7E4;--ink:#0E0E0D;--ink-muted:#8E8D89;--line:#D9D9D5;
   --fs-display:clamp(2rem,5vw,4rem);
   --fs-title:clamp(1.3rem,2vw,1.9rem);
   --fs-heading:clamp(1rem,1.3vw,1.2rem);
@@ -331,7 +338,7 @@ body.is-home #home-intro{display:block}
 #site-header{align-items:start!important}
 #header-name,#home-intro,#site-header .nav-btn,#dark-toggle{font-size:var(--fs-small)!important;line-height:18px!important}
 #header-name{padding-top:0!important;font-weight:400!important}
-#site-header nav{align-items:flex-start!important}
+#site-header nav{align-items:flex-start!important;grid-column:-2 / -1;justify-self:end}
 #site-header .nav-btn,#dark-toggle{padding:0 10px!important;height:18px;display:flex;align-items:center}
 .site-name:hover{text-decoration:underline;text-underline-offset:.3em;text-decoration-thickness:1px}
 
@@ -389,11 +396,11 @@ body.is-home #home-intro{display:block}
 
 /* Dark mode */
 [data-theme="dark"]{
-  --paper:#111111;--paper-deep:#1a1a1a;--ink:#f0efe9;--ink-muted:#9a9994;--line:#2e2e2b;
+  --paper:#0C0C0B;--paper-deep:#181817;--ink:#F1F1EF;--ink-muted:#74736F;--line:#272726;
 }
 /* Info overlay frosted glass — adapts to light/dark */
-#info-overlay{background:rgba(245,244,241,0.82)}
-[data-theme="dark"] #info-overlay{background:rgba(17,17,17,0.82)}
+#info-overlay{background:rgba(243,243,241,0.84)}
+[data-theme="dark"] #info-overlay{background:rgba(12,12,11,0.84)}
 [data-theme="dark"] .nav-btn:hover{background:rgba(240,239,233,.08)}
 [data-theme="dark"] [data-edit="true"] [data-ed]:hover{outline-color:#4a4a45}
 
@@ -484,6 +491,52 @@ body.is-home #home-intro{display:block}
   .work-item-after{display:none}
   .work-item-client{position:static;transform:none;margin-top:0.2em;font-size:var(--fs-label)}
 }
+/* ── WebGL carousel ── */
+#home-carousel-wrap{position:relative}
+#gl-carousel{position:absolute;left:0;top:-56px;width:100%;height:calc(100% + 112px);pointer-events:none;z-index:2}
+.gl-on .c-img{opacity:0}
+.gl-on .c-img.vt-src,.gl-on .c-img.gl-fallback{opacity:1}
+
+/* ── View transitions ── */
+::view-transition-group(proj-hero){animation-duration:.8s;animation-timing-function:cubic-bezier(.76,0,.24,1)}
+::view-transition-old(proj-hero),::view-transition-new(proj-hero){animation:none;mix-blend-mode:normal}
+::view-transition-old(proj-hero){display:none}
+::view-transition-old(root){animation:.3s cubic-bezier(.4,0,1,1) both vt-out}
+::view-transition-new(root){animation:.55s cubic-bezier(0,0,.2,1) .25s both vt-in}
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-in{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+
+/* ── Case study ── */
+#proj-hero{margin-bottom:var(--space-6)}
+#proj-hero-img{display:block;height:clamp(320px,74vh,900px);width:auto;max-width:100%;object-fit:cover;background:var(--paper-deep)}
+#proj-outcomes{display:flex;flex-direction:column;gap:var(--space-6);margin-bottom:var(--space-6)}
+#proj-outcomes:empty{display:none}
+.oc-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4)}
+.oc-label{display:block;font-size:var(--fs-small);color:var(--ink-muted);margin-bottom:10px}
+.oc-text{font-size:clamp(1rem,1.25vw,1.2rem);line-height:1.35;color:var(--ink);text-wrap:pretty;margin:0;min-height:1.35em}
+.oc-metrics{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-6)}
+.oc-num{display:block;font-size:clamp(2.75rem,6vw,5.5rem);font-weight:500;line-height:.92;color:var(--ink)}
+.oc-mlabel{display:block;font-size:var(--fs-small);color:var(--ink-muted);margin-top:10px;max-width:24ch}
+.oc-quote{margin:0}
+.oc-quote p{font-size:clamp(1.5rem,2.8vw,2.6rem);font-weight:500;line-height:1.08;color:var(--ink);margin:0;text-wrap:balance;min-height:1.08em;max-width:22ch}
+.oc-quote cite{display:block;font-style:normal;font-size:var(--fs-small);color:var(--ink-muted);margin-top:16px;min-height:1.2em}
+[data-placeholder]:empty::before{content:attr(data-placeholder);color:var(--ink-muted);opacity:.7}
+#proj-cta{margin-top:var(--space-7);padding-top:var(--space-4);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-end;gap:var(--space-3) var(--space-5);flex-wrap:wrap}
+#proj-cta .cta-q,#proj-cta a{font-size:clamp(1.75rem,4.4vw,3.75rem);font-weight:500;line-height:1;margin:0;text-decoration:none}
+#proj-cta .cta-q{color:var(--ink-muted)}
+#proj-cta a{color:var(--ink)}
+#proj-cta a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.12em}
+#cta-btn{color:var(--ink)!important;text-decoration:none;white-space:nowrap}
+@media(max-width:768px){
+  .oc-cols{grid-template-columns:1fr}
+  #proj-hero-img{width:100%;height:auto}
+}
+
+/* ── No-JS fallback (crawlers) ── */
+.js #ssr{display:none}
+#ssr{padding:20px;max-width:72ch;font-size:1rem;line-height:1.5}
+#ssr img{max-width:100%;height:auto;margin:16px 0}
 </style>
 </head>
 <body>
@@ -503,15 +556,16 @@ body.is-home #home-intro{display:block}
 <!-- Sticky Header (outside transition wrapper so it stays visible during navigations) -->
 <div style="padding:0 var(--page-margin)">
   <header id="site-header" style="display:grid;grid-template-columns:auto 1fr auto;align-items:start;gap:var(--space-5);padding:20px 0;position:sticky;top:0;background:var(--paper);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:40">
-    <a href="#/" id="header-name" class="site-name" style="font-size:var(--fs-small);font-weight:500;color:var(--ink);text-decoration:none;letter-spacing:-0.03em;line-height:1;display:flex;align-items:center;gap:7px;padding-top:2px">
+    <a href="/" id="header-name" class="site-name" style="font-size:var(--fs-small);font-weight:500;color:var(--ink);text-decoration:none;letter-spacing:-0.03em;line-height:1;display:flex;align-items:center;gap:7px;padding-top:2px">
       <span id="nav-dot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--ink);flex:none;align-self:center;margin-bottom:1px"></span>
     </a>
     <div id="home-intro" data-ed style="font-size:var(--fs-small);font-weight:400;line-height:1.5;letter-spacing:-0.01em;text-wrap:pretty;max-width:70ch;color:var(--ink-muted)"></div>
     <nav style="display:flex;gap:4px;align-items:center;font-size:var(--fs-small)">
-      <button class="nav-btn work-nav-btn" onclick="if(currentView!=='home'){navigate('#/','back')}" style="background:none;border:none;color:var(--ink-muted);padding:5px 10px;border-radius:6px;cursor:pointer;font:inherit;font-size:var(--fs-small);line-height:1;transition:background 0.16s ease,color 0.16s ease">Work</button>
+      <button class="nav-btn work-nav-btn" onclick="if(currentView!=='home'){navigate(homeUrl(),'back')}" style="background:none;border:none;color:var(--ink-muted);padding:5px 10px;border-radius:6px;cursor:pointer;font:inherit;font-size:var(--fs-small);line-height:1;transition:background 0.16s ease,color 0.16s ease">Work</button>
       <button id="info-btn" onclick="toggleInfo()" class="nav-btn" style="background:none;border:none;color:var(--ink);padding:5px 10px;border-radius:6px;font:inherit;font-size:var(--fs-small);line-height:1;transition:background 0.16s ease">
         <span id="info-label">Info</span>
       </button>
+      <a id="cta-btn" class="nav-btn" href="mailto:contact@danielsans.net" onclick="trackLead('header')">Start a project</a>
       <button id="dark-toggle" onclick="toggleDarkMode()" title="Toggle dark mode">
         <span id="dark-icon" style="display:flex;align-items:center"></span>
       </button>
@@ -520,21 +574,9 @@ body.is-home #home-intro{display:block}
 </div>
 
 <!-- Page transition curtain -->
-<div id="page-loader" style="position:fixed;inset:0;background:var(--paper);z-index:300;display:flex;align-items:center;justify-content:center">
-  <svg viewBox="0 0 300 44" style="width:min(280px,68vw);overflow:visible" aria-label="Dan Elliott">
-    <defs>
-      <clipPath id="loader-clip">
-        <rect id="loader-clip-rect" x="-4" y="-14" width="0" height="72"/>
-      </clipPath>
-    </defs>
-    <!-- Ghost underlay -->
-    <text id="loader-ghost" x="150" y="32" text-anchor="middle" font-family="Timeless,system-ui,sans-serif" font-size="26" font-weight="500" letter-spacing="-0.75" fill="#1A1A18" opacity="0.09">Dan Elliott</text>
-    <!-- Revealed fill -->
-    <text id="loader-fill" x="150" y="32" text-anchor="middle" font-family="Timeless,system-ui,sans-serif" font-size="26" font-weight="500" letter-spacing="-0.75" fill="#1A1A18" clip-path="url(#loader-clip)">Dan Elliott</text>
-  </svg>
-</div>
 <div id="page-curtain" style="position:fixed;inset:0;background:var(--paper);z-index:35;pointer-events:none;transform:scaleY(0);transform-origin:top;will-change:transform"></div>
 
+<!--SSR-->
 <!-- Page transition wrapper -->
 <div id="page-wrap" style="opacity:1;transform:translateY(0);will-change:opacity,transform">
   <div style="padding:0 var(--page-margin)">
@@ -566,7 +608,7 @@ body.is-home #home-intro{display:block}
 
     <!-- PROJECT VIEW -->
     <main id="project-view" style="display:none;padding-top:var(--space-5);padding-bottom:60px">
-      <a href="#/" id="back-link" onclick="navigate('#/','back');return false" style="font-size:var(--fs-small);color:var(--ink-muted);text-decoration:none;display:inline-block;padding-bottom:12px;animation:fadeUp 0.35s ease both">← Index</a>
+      <a href="/" id="back-link" onclick="navigate(homeUrl(),'back');return false" style="font-size:var(--fs-small);color:var(--ink-muted);text-decoration:none;display:inline-block;padding-bottom:12px;animation:fadeUp 0.35s ease both">← Index</a>
       <div id="project-split" style="display:flex;gap:12px;margin-top:12px;align-items:flex-start">
         <div id="project-sidebar" style="flex:0 0 26%;min-width:0;display:flex;flex-direction:column;gap:16px;position:sticky;top:60px;align-self:flex-start;padding-right:12px;animation:fadeUp 0.45s ease 60ms both">
           <h1 id="proj-title" data-ed style="font-size:clamp(1.125rem,2.7vw,2.25rem);font-weight:700;letter-spacing:-0.04em;line-height:1.0;color:var(--ink)"></h1>
@@ -585,6 +627,8 @@ body.is-home #home-intro{display:block}
         </div>
         <div style="flex:1;min-width:0">
           <div id="block-reorder" style="display:none;overflow-x:auto;scrollbar-width:none;padding-bottom:16px;margin-bottom:20px;border-bottom:1px solid var(--line)"></div>
+          <div id="proj-hero" style="display:none"><img id="proj-hero-img" alt="" decoding="async" fetchpriority="high"></div>
+          <div id="proj-outcomes"></div>
           <div id="project-blocks" style="display:grid;grid-template-columns:repeat(12,1fr);gap:12px;align-items:start"></div>
           <div id="add-blocks" style="display:none;gap:10px;margin-top:var(--space-5)">
             <button onclick="addBlock('image')" class="ghost-btn">Image block</button>
@@ -593,14 +637,15 @@ body.is-home #home-intro{display:block}
           </div>
         </div>
       </div>
+      <div id="proj-cta"><p class="cta-q">Have a project like this?</p><a id="proj-cta-link" href="mailto:contact@danielsans.net" onclick="trackLead('project')">Start a project →</a></div>
       <div id="proj-nav" style="display:flex;justify-content:space-between;gap:var(--space-5);margin-top:144px">
         <a id="proj-prev" href="#" onclick="handleProjNav(event,'prev')" class="pn-link" style="display:flex;flex-direction:column;gap:6px;color:var(--ink);text-decoration:none;max-width:45%;transition:opacity 0.2s">
           <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:0.04em;color:var(--ink-muted)">← Previous</span>
-          <span id="proj-prev-title" style="font-size:var(--fs-heading);font-weight:600;letter-spacing:-0.03em"></span>
+          <span id="proj-prev-title" style="font-size:var(--fs-heading);font-weight:500;letter-spacing:-0.03em"></span>
         </a>
         <a id="proj-next" href="#" onclick="handleProjNav(event,'next')" class="pn-link" style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;text-align:right;color:var(--ink);text-decoration:none;max-width:45%;transition:opacity 0.2s">
           <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:0.04em;color:var(--ink-muted)">Next →</span>
-          <span id="proj-next-title" style="font-size:var(--fs-heading);font-weight:600;letter-spacing:-0.03em"></span>
+          <span id="proj-next-title" style="font-size:var(--fs-heading);font-weight:500;letter-spacing:-0.03em"></span>
         </a>
       </div>
     </main>
@@ -642,7 +687,7 @@ body.is-home #home-intro{display:block}
       <div id="info-contact-row" class="info-anim" style="display:flex;flex-wrap:wrap;gap:var(--space-5)">
         <div style="display:flex;flex-direction:column;gap:8px;min-width:160px">
           <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:0.04em;color:var(--ink-muted)">Contact</span>
-          <a id="info-email" class="hover-ul" style="font-size:var(--fs-small);font-weight:600;color:var(--ink)"></a>
+          <a id="info-email" class="hover-ul" style="font-size:var(--fs-small);font-weight:500;color:var(--ink)"></a>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px">
           <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:0.04em;color:var(--ink-muted)">Elsewhere</span>
@@ -664,12 +709,12 @@ body.is-home #home-intro{display:block}
     <button type="submit" style="background:var(--ink);color:#fff;border:none;font:inherit;font-size:var(--fs-small);cursor:pointer;padding:8px 24px;border-radius:999px;letter-spacing:0.0em" id="login-submit-btn">Enter</button>
     <span id="login-error" style="display:none;font-size:var(--fs-small);color:#B00;letter-spacing:-0.01em"></span>
   </form>
-  <a href="#/" onclick="navigate('#/');return false" style="font-size:var(--fs-small);color:var(--ink-muted);text-decoration:none">← Back</a>
+  <a href="/" onclick="navigate(homeUrl());return false" style="font-size:var(--fs-small);color:var(--ink-muted);text-decoration:none">← Back</a>
 </div>
 
 <!-- Edit Toolbar — only shown when edit-authenticated -->
 <div id="toolbar" style="display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:90;gap:6px;align-items:center;background:var(--ink);color:#fff;border-radius:999px;padding:7px 8px;box-shadow:0 6px 24px rgba(0,0,0,.18)">
-  <button id="edit-btn" onclick="toggleEdit()" style="background:transparent;color:#fff;border:none;font:inherit;font-size:12px;cursor:pointer;padding:6px 12px;border-radius:999px;font-weight:600;transition:background 0.15s">Edit</button>
+  <button id="edit-btn" onclick="toggleEdit()" style="background:transparent;color:#fff;border:none;font:inherit;font-size:12px;cursor:pointer;padding:6px 12px;border-radius:999px;font-weight:500;transition:background 0.15s">Edit</button>
   <span id="save-status" style="display:none;font-size:11px;padding:0 8px;opacity:0;transition:opacity 0.3s"></span>
   <div id="toolbar-extras" style="display:none;gap:6px;align-items:center">
     <span style="width:1px;height:18px;background:rgba(255,255,255,.25);display:block"></span>
@@ -692,6 +737,7 @@ body.is-home #home-intro{display:block}
 .chip-btn{background:var(--ink);color:#fff;border:none;font:inherit;font-size:11px;cursor:pointer;padding:4px 8px;border-radius:3px;line-height:1}
 </style>
 
+<!--BUILD_DATA-->
 <script>
 // ─── CMS State ───────────────────────────────────────────────────────────────
 const KEY = 'danelliott_cms_v2';
@@ -948,11 +994,18 @@ document.getElementById('pw-form').addEventListener('submit', function(e) {
 });
 
 // ─── Routing ──────────────────────────────────────────────────────────────────
-function parseHash() {
+// Static builds serve real /work/<id>/ pages; the bare index.html falls back to hash URLs.
+const PATH_ROUTES = !!window.__BUILD__;
+function homeUrl() { return PATH_ROUTES ? '/' : '#/'; }
+function projectUrl(id) { return PATH_ROUTES ? '/work/' + encodeURIComponent(id) + '/' : '#/project/' + encodeURIComponent(id); }
+function parseRoute() {
   const h = location.hash || '';
   if (h === '#/login') return {view:'login', id:null};
-  const m = h.match(/#\/project\/([^/]+)/);
-  return m ? {view:'project', id:decodeURIComponent(m[1])} : {view:'home', id:null};
+  let m = h.match(/^#\/project\/([^/]+)/);
+  if (m) return {view:'project', id:decodeURIComponent(m[1])};
+  m = location.pathname.match(/^\/work\/([^/]+)\/?$/);
+  if (m) return {view:'project', id:decodeURIComponent(m[1])};
+  return {view:'home', id:null};
 }
 
 function setNavDot(visible) {
@@ -976,22 +1029,50 @@ function setNavDot(visible) {
   }
 }
 
-let _navDir = 'forward'; // direction used by showPage()
+let _navDir = 'forward';
+let _lastRouteKey = '';
+let _vtSrc = null;
 
-function navigate(href, dir) {
+function applyRoute() {
+  const r = parseRoute();
+  _lastRouteKey = r.view + ':' + r.id;
+  currentView = r.view;
+  currentProjectId = r.id;
+  infoOpen = false;
+  window.scrollTo(0, 0);
+  if (r.view !== 'login' && !isEditAuthed()) editMode = false;
+  animateCards = true;
+  render();
+  animateCards = false;
+  updateMeta();
+}
+
+function routeTo(href, replace) {
+  const u = new URL(href, location.href);
+  const next = u.pathname + u.search + u.hash;
+  if (next !== location.pathname + location.search + location.hash) history[replace ? 'replaceState' : 'pushState'](null, '', next);
+  applyRoute();
+}
+
+function navigate(href, dir, opts) {
   if (transitioning) return;
-  transitioning = true;
-  setNavDot(true);
-  const skipFade = currentView === 'login';
-  if (skipFade) {
-    const current = location.hash || '#/';
-    if (current !== href) location.hash = href;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (opts && opts.vt && document.startViewTransition && !reduced) {
+    transitioning = true;
+    const vt = document.startViewTransition(() => routeTo(href));
+    vt.finished.finally(() => {
+      transitioning = false;
+      document.querySelectorAll('.vt-src').forEach(el => { el.classList.remove('vt-src'); el.style.viewTransitionName = ''; });
+      const hero = document.getElementById('proj-hero-img');
+      if (hero) hero.style.viewTransitionName = '';
+    });
     return;
   }
+  transitioning = true;
+  setNavDot(true);
+  if (currentView === 'login') { routeTo(href); setTimeout(showPage, 20); return; }
 
-  // Determine slide direction: going home = back, going into a project = forward
-  _navDir = dir || ((href === '#/' || href === '#/work') ? 'back' : 'forward');
-
+  _navDir = dir || (new URL(href, location.href).pathname === '/' && !/project/.test(href) ? 'back' : 'forward');
   const wrap = document.getElementById('page-wrap');
   const mobile = window.innerWidth <= 768;
   const outX = mobile ? 0 : (_navDir === 'forward' ? -44 : 44);
@@ -1003,29 +1084,49 @@ function navigate(href, dir) {
     translateY: [0, outY],
     duration: mobile ? 260 : 220,
     easing: 'easeInQuart',
-    complete: () => {
-      const current = location.hash || '#/';
-      if (current === href) {
-        window.scrollTo(0, 0);
-        showPage();
-      } else {
-        location.hash = href;
-      }
-    }
+    complete: () => { routeTo(href); setTimeout(showPage, 20); }
   });
 }
+
+function openProject(id, card) {
+  const g = document.getElementById('home-grid');
+  if (transitioning || (g && g._dragDist > 6)) return;
+  const img = card && card.querySelector('.c-img');
+  if (img && img.complete && img.naturalWidth && document.startViewTransition) {
+    img.classList.add('vt-src');
+    img.style.viewTransitionName = 'proj-hero';
+    _vtSrc = img.currentSrc || img.src;
+    navigate(projectUrl(id), 'forward', { vt: true });
+  } else {
+    navigate(projectUrl(id), 'forward');
+  }
+}
+
+window.addEventListener('popstate', () => { applyRoute(); setTimeout(showPage, 20); });
 window.addEventListener('hashchange', () => {
-  const r = parseHash();
-  currentView = r.view;
-  currentProjectId = r.id;
-  infoOpen = false;
-  window.scrollTo(0, 0);
-  if (r.view !== 'login' && !isEditAuthed()) editMode = false;
-  animateCards = true;
-  render();
-  animateCards = false;
+  const r = parseRoute();
+  if (r.view + ':' + r.id === _lastRouteKey) return;
+  applyRoute();
   setTimeout(showPage, 20);
 });
+
+const _homeTitle = document.title;
+const _homeDesc = (document.querySelector('meta[name="description"]') || {}).content || '';
+function updateMeta() {
+  const proj = currentView === 'project' && content.projects.find(p => p.id === currentProjectId);
+  const desc = document.querySelector('meta[name="description"]');
+  const canon = document.querySelector('link[rel="canonical"]');
+  if (proj) {
+    const name = proj.client || proj.title;
+    document.title = `${name} — ${proj.descriptor || proj.role || 'Brand identity'} | Dan Elliott`;
+    if (desc) desc.content = (proj.problem || String(proj.caption || '').replace(/<[^>]*>/g, ' ')).slice(0, 160) || _homeDesc;
+    if (canon) canon.href = 'https://danielsans.net/work/' + proj.id + '/';
+  } else {
+    document.title = _homeTitle;
+    if (desc) desc.content = _homeDesc;
+    if (canon) canon.href = 'https://danielsans.net/';
+  }
+}
 
 function showPage() {
   const wrap = document.getElementById('page-wrap');
@@ -1080,6 +1181,7 @@ function updateClock() {
 function render() {
   document.body.dataset.edit = editMode;
   document.body.classList.toggle('is-home', currentView === 'home');
+  document.body.classList.remove('carousel-hover');
 
   const isLogin = currentView === 'login';
 
@@ -1098,6 +1200,9 @@ function render() {
 
   renderHeader();
   renderFooter();
+  const ctaProj = currentView === 'project' ? content.projects.find(p => p.id === currentProjectId) : null;
+  document.getElementById('cta-btn').href = ctaHref(ctaProj);
+  document.getElementById('proj-cta-link').href = ctaHref(ctaProj);
   renderInfoOverlay();
   updateEditUI();
   updateViewBtns();
@@ -1124,6 +1229,7 @@ function render() {
     // Clean up grid parallax listener when leaving home
     const g = document.getElementById('home-grid');
     if (g && g._scrollHandler) { window.removeEventListener('scroll', g._scrollHandler, { passive: true }); g._scrollHandler = null; }
+    GLC.pause();
     renderProject();
   } else {
     document.getElementById('home-view').style.display = 'block';
@@ -1171,7 +1277,7 @@ function renderHeader() {
   const dot = document.getElementById('nav-dot');
   el.textContent = content.name;
   if (dot) el.prepend(dot);
-  el.onclick = (e) => { e.preventDefault(); if (!editMode) navigate('#/'); };
+  el.onclick = (e) => { e.preventDefault(); if (!editMode) navigate(homeUrl()); };
 }
 
 function renderFooter() {
@@ -1232,7 +1338,7 @@ function renderInfoOverlay() {
       const labelEl = document.createElement('span');
       labelEl.contentEditable = true;
       labelEl.textContent = s.label;
-      labelEl.style.cssText = 'font-size:var(--fs-small);font-weight:600';
+      labelEl.style.cssText = 'font-size:var(--fs-small);font-weight:500';
       labelEl.dataset.ed = '';
       labelEl.addEventListener('blur', () => {
         content.socials[i].label = labelEl.textContent.trim();
@@ -1380,10 +1486,21 @@ function renderGrid(projects) {
     if (p.image) {
       const img = document.createElement('img');
       img.className = 'c-img';
-      img.src = safeImgUrl(p.image);
-      img.alt = (p.title ? p.title + ' — ' : '') + (p.category || 'project') + ' by Dan Elliott';
+      if (!imgVariant(p.image) && !/^data:/.test(p.image)) img.crossOrigin = 'anonymous';
+      img.onerror = () => {
+        if (!img.hasAttribute('crossorigin')) return;
+        const src = img.currentSrc || img.src;
+        img.onerror = null;
+        img.removeAttribute('crossorigin');
+        img.removeAttribute('srcset');
+        img.classList.add('gl-fallback');
+        img.src = src;
+      };
+      setImgSrc(img, p.image, isMobileLayout ? '70vw' : '40vw');
+      img.alt = (p.client || p.title || 'Project') + ' — ' + (p.descriptor || p.role || 'brand identity') + ' by Dan Elliott';
       img.decoding = 'async';
-      img.loading = 'lazy';
+      img.loading = i < 4 ? 'eager' : 'lazy';
+      if (i === 0) img.fetchPriority = 'high';
       img.draggable = false;
       const initAspect = parseAspect(p.aspect);
       _cardW = `calc(${baseH} * ${hMult.toFixed(4)} * ${initAspect.toFixed(4)})`;
@@ -1438,8 +1555,8 @@ function renderGrid(projects) {
       card.setAttribute('tabindex', '0');
       card.setAttribute('role', 'button');
       card.setAttribute('aria-label', p.title || 'View project');
-      card.addEventListener('click', () => navigate('#/project/' + p.id));
-      card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate('#/project/' + p.id); } });
+      card.addEventListener('click', () => openProject(p.id, card));
+      card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openProject(p.id, card); } });
 
       anime.set(card, { opacity: 0 });
     } else {
@@ -1494,7 +1611,7 @@ function renderGrid(projects) {
         const activeTitleEl = document.getElementById('carousel-active-title');
         cl.addEventListener('mouseenter', () => { activeTitleEl.textContent = proj.title || ''; activeTitleEl.classList.add('visible'); document.body.classList.add('carousel-hover'); cl.classList.add('is-hovered'); });
         cl.addEventListener('mouseleave', () => { activeTitleEl.classList.remove('visible'); document.body.classList.remove('carousel-hover'); cl.classList.remove('is-hovered'); });
-        cl.addEventListener('click', () => navigate('#/project/' + proj.id));
+        cl.addEventListener('click', () => openProject(proj.id, cl));
       }
       return cl;
     });
@@ -1576,7 +1693,7 @@ function renderGrid(projects) {
     // ── Skew effect ────────────────────────────────────────────────────────────
     let _fxActive = false;
     const applyMotionFx = (v) => {
-      if (isMobile) return;
+      if (isMobile || GLC.on) return;
       if (autoScroll && Math.abs(v - AUTO_VEL) < 0.1) {
         if (_fxActive) {
           _fxActive = false;
@@ -1640,6 +1757,7 @@ function renderGrid(projects) {
         vel += (AUTO_VEL - vel) * 0.05;
       } else if (Math.abs(vel) < MIN_VEL) {
         vel = 0;
+        GLC.vel = 0;
         applyMotionFx(0);
         updateMobileTitle();
         rafId = null;
@@ -1652,6 +1770,7 @@ function renderGrid(projects) {
         if (pos < setW)      pos += setW;
       }
       grid.scrollLeft = Math.round(pos);
+      GLC.vel = vel;
       applyMotionFx(vel);
       updateMobileTitle();
       rafId = requestAnimationFrame(tick);
@@ -1670,6 +1789,7 @@ function renderGrid(projects) {
       if (e.button !== 0) return;
       resetIdle();
       isDragging = true;
+      grid._dragDist = 0;
       lastX = e.clientX;
       _dragHistory.length = 0;
       vel = 0;
@@ -1688,11 +1808,14 @@ function renderGrid(projects) {
         if (pos < setW)      pos += setW;
       }
       grid.scrollLeft = Math.round(pos);
+      grid._dragDist += Math.abs(dx);
+      GLC.vel = dx;
       applyMotionFx(dx);
     };
     const onMouseUp = () => {
       if (!isDragging) return;
       isDragging = false;
+      setTimeout(() => { grid._dragDist = 0; }, 0);
       wrap.style.cursor = '';
       const now = performance.now();
       const recent = _dragHistory.filter(h => now - h.t < 100);
@@ -1734,6 +1857,7 @@ function renderGrid(projects) {
         if (pos < setW)      pos += setW;
       }
       grid.scrollLeft = Math.round(pos);
+      GLC.vel = dx;
       updateMobileTitle();
     };
     const onTouchEnd = () => {
@@ -1773,7 +1897,9 @@ function renderGrid(projects) {
     window.addEventListener('mouseup', onMouseUp);
 
     requestAnimationFrame(() => requestAnimationFrame(resetIdle));
+    GLC.attach(wrap, grid);
   } else {
+    GLC.detach();
     // Edit mode: clean up any previous carousel physics handlers, use natural scroll
     if (grid._carouselHandlers) {
       const h = grid._carouselHandlers;
@@ -1791,6 +1917,312 @@ function renderGrid(projects) {
     wrap.style.overflowX = 'auto';
   }
 }
+
+// ─── Images ───────────────────────────────────────────────────────────────────
+// Build-time manifest maps CMS image URLs to locally hosted, resized WebP variants.
+function imgVariant(url) {
+  const m = window.__BUILD__ && window.__BUILD__.images;
+  return (m && url && m[url]) || null;
+}
+function setImgSrc(img, url, sizes) {
+  const v = imgVariant(url);
+  if (v) {
+    img.srcset = v.w.map(w => `${v.p}-${w}.webp ${w}w`).join(', ');
+    img.sizes = sizes || '100vw';
+    img.src = `${v.p}-${v.w[Math.min(1, v.w.length - 1)]}.webp`;
+  } else {
+    img.removeAttribute('srcset');
+    img.src = safeImgUrl(url);
+  }
+}
+
+// ─── Lead tracking ────────────────────────────────────────────────────────────
+function ctaHref(proj) {
+  const email = content.contactEmail || 'contact@danielsans.net';
+  const subject = proj ? `Project enquiry (saw your ${proj.client || proj.title} work)` : 'Project enquiry';
+  return 'mailto:' + email + '?subject=' + encodeURIComponent(subject);
+}
+function trackLead(placement) {
+  try {
+    gtag('event', 'generate_lead', {
+      method: 'email',
+      placement,
+      project: currentView === 'project' ? currentProjectId : 'home'
+    });
+  } catch (e) {}
+}
+
+// ─── Case study: hero + outcomes ──────────────────────────────────────────────
+function renderHero(proj) {
+  const wrap = document.getElementById('proj-hero');
+  const img = document.getElementById('proj-hero-img');
+  if (!proj.image || editMode) { wrap.style.display = 'none'; _vtSrc = null; return; }
+  wrap.style.display = '';
+  img.alt = (proj.client || proj.title || '') + ' — ' + (proj.descriptor || proj.role || 'brand identity') + ' by Dan Elliott';
+  img.style.aspectRatio = String(proj.aspect || '4/5').replace('/', ' / ');
+  if (_vtSrc) {
+    img.removeAttribute('srcset');
+    img.src = _vtSrc;
+    img.style.viewTransitionName = 'proj-hero';
+    _vtSrc = null;
+  } else {
+    img.style.viewTransitionName = '';
+    setImgSrc(img, proj.image, '(max-width:768px) 100vw, 60vw');
+  }
+}
+
+function renderOutcomes(proj) {
+  const root = document.getElementById('proj-outcomes');
+  root.innerHTML = '';
+  const editable = (el, field, placeholder, multiline) => {
+    if (!editMode) return;
+    el.contentEditable = true;
+    el.dataset.ed = '';
+    el.dataset.placeholder = placeholder;
+    el.onblur = () => { proj[field] = (multiline ? el.innerText : el.textContent).trim(); saveContent(); };
+  };
+  const filled = f => proj[f] && String(proj[f]).trim();
+
+  const cols = document.createElement('div');
+  cols.className = 'oc-cols';
+  [['problem', 'The problem'], ['move', 'The move'], ['result', 'The result']].forEach(([f, label]) => {
+    if (!editMode && !filled(f)) return;
+    const col = document.createElement('div');
+    const lab = document.createElement('span');
+    lab.className = 'oc-label';
+    lab.textContent = label;
+    const txt = document.createElement('p');
+    txt.className = 'oc-text';
+    txt.textContent = proj[f] || '';
+    editable(txt, f, 'Add ' + label.toLowerCase() + '…');
+    col.append(lab, txt);
+    cols.appendChild(col);
+  });
+  if (cols.children.length) root.appendChild(cols);
+
+  const metrics = String(proj.metrics || '').split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0]);
+  if (editMode) {
+    const m = document.createElement('div');
+    m.className = 'oc-text oc-metrics-edit';
+    m.innerText = proj.metrics || '';
+    editable(m, 'metrics', 'Results, one per line: 40% | lift in enquiries', true);
+    const lab = document.createElement('span');
+    lab.className = 'oc-label';
+    lab.textContent = 'Numbers';
+    const box = document.createElement('div');
+    box.append(lab, m);
+    root.appendChild(box);
+  } else if (metrics.length) {
+    const row = document.createElement('div');
+    row.className = 'oc-metrics';
+    metrics.forEach(([value, label]) => {
+      const item = document.createElement('div');
+      const num = document.createElement('span');
+      num.className = 'oc-num';
+      num.textContent = value;
+      const lab = document.createElement('span');
+      lab.className = 'oc-mlabel';
+      lab.textContent = label || '';
+      item.append(num, lab);
+      row.appendChild(item);
+    });
+    root.appendChild(row);
+  }
+
+  if (editMode || filled('quote')) {
+    const q = document.createElement('blockquote');
+    q.className = 'oc-quote';
+    const qt = document.createElement('p');
+    qt.textContent = proj.quote || '';
+    editable(qt, 'quote', 'Client quote…');
+    const by = document.createElement('cite');
+    by.textContent = proj.quoteBy || '';
+    editable(by, 'quoteBy', 'Name, role, company');
+    q.append(qt, by);
+    root.appendChild(q);
+  }
+}
+
+// ─── WebGL carousel ───────────────────────────────────────────────────────────
+// Draws each carousel image as a subdivided plane over its DOM box, bending and
+// rippling with drag speed. DOM images stay in place for layout, hit-testing,
+// view transitions and as a fallback when WebGL or CORS is unavailable.
+const GLC = (() => {
+  const api = { on: false, vel: 0 };
+  const SEG = 20;
+  const VS = `
+    attribute vec2 a_uv;
+    uniform vec2 u_res;
+    uniform vec4 u_rect;
+    uniform float u_vel;
+    varying vec2 v_uv;
+    void main() {
+      vec2 p = u_rect.xy + a_uv * u_rect.zw;
+      float s = abs(u_vel);
+      p.x -= sin(a_uv.y * 3.14159) * u_vel * 30.0;
+      p.y += sin(a_uv.x * 3.14159) * s * 18.0;
+      vec2 c = u_rect.xy + u_rect.zw * 0.5;
+      p = c + (p - c) * (1.0 - 0.035 * s);
+      vec2 clip = p / u_res * 2.0 - 1.0;
+      gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+      v_uv = a_uv;
+    }`;
+  const FS = `
+    precision mediump float;
+    uniform sampler2D u_tex;
+    uniform float u_velf;
+    uniform float u_time;
+    uniform float u_alpha;
+    uniform float u_hover;
+    uniform vec4 u_cover;
+    varying vec2 v_uv;
+    void main() {
+      vec2 uv = v_uv;
+      float s = abs(u_velf);
+      uv.x += sin(uv.y * 16.0 + u_time * 5.0) * 0.007 * s;
+      uv.y += sin(uv.x * 11.0 + u_time * 4.0) * 0.004 * s;
+      uv = (uv - 0.5) * (1.0 - 0.07 * s - 0.035 * u_hover) + 0.5;
+      vec2 t = uv * u_cover.xy + u_cover.zw;
+      float shift = 0.014 * u_velf;
+      vec4 base = texture2D(u_tex, t);
+      float r = texture2D(u_tex, t + vec2(shift, 0.0)).r;
+      float b = texture2D(u_tex, t - vec2(shift, 0.0)).b;
+      gl_FragColor = vec4(r, base.g, b, 1.0) * u_alpha;
+    }`;
+  let gl = null, canvas, loc = {}, wrap, grid, raf = null, velS = 0, dpr = 1, failed = false;
+  const textures = new Map();
+  const hover = new WeakMap();
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function setup() {
+    canvas = document.createElement('canvas');
+    canvas.id = 'gl-carousel';
+    canvas.setAttribute('aria-hidden', 'true');
+    gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true, preserveDrawingBuffer: true });
+    if (!gl) return false;
+    const compile = (type, src) => {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+      return sh;
+    };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    gl.useProgram(prog);
+
+    const verts = [], idx = [];
+    for (let y = 0; y <= SEG; y++) for (let x = 0; x <= SEG; x++) verts.push(x / SEG, y / SEG);
+    for (let y = 0; y < SEG; y++) for (let x = 0; x < SEG; x++) {
+      const i = y * (SEG + 1) + x;
+      idx.push(i, i + 1, i + SEG + 1, i + 1, i + SEG + 2, i + SEG + 1);
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+    const aUv = gl.getAttribLocation(prog, 'a_uv');
+    gl.enableVertexAttribArray(aUv);
+    gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+    ['u_res', 'u_rect', 'u_vel', 'u_velf', 'u_time', 'u_alpha', 'u_hover', 'u_cover', 'u_tex'].forEach(n => { loc[n] = gl.getUniformLocation(prog, n); });
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); failed = true; api.detach(); });
+    return true;
+  }
+
+  function texFor(img) {
+    const key = img.currentSrc || img.src;
+    if (!key || !img.complete || !img.naturalWidth) return null;
+    if (textures.has(key)) return textures.get(key);
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    try {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    } catch (e) {
+      gl.deleteTexture(tex);
+      textures.set(key, false);
+      return false;
+    }
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    const t = { tex, w: img.naturalWidth, h: img.naturalHeight };
+    textures.set(key, t);
+    return t;
+  }
+
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    if (document.hidden) return;
+    const r = canvas.getBoundingClientRect();
+    const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+    if (!W || !H) return;
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    gl.viewport(0, 0, W, H);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    const target = reduced ? 0 : Math.max(-1, Math.min(1, api.vel / 45));
+    velS += (target - velS) * 0.09;
+    if (Math.abs(velS) < 0.0005) velS = 0;
+    gl.uniform2f(loc.u_res, r.width, r.height);
+    gl.uniform1f(loc.u_vel, velS);
+    gl.uniform1f(loc.u_velf, velS);
+    gl.uniform1f(loc.u_time, now / 1000);
+    gl.uniform1i(loc.u_tex, 0);
+    gl.activeTexture(gl.TEXTURE0);
+    grid.querySelectorAll('.c-img').forEach(img => {
+      const box = img.parentElement;
+      const b = box.getBoundingClientRect();
+      if (!b.width || b.right < r.left - 80 || b.left > r.right + 80) return;
+      const t = texFor(img);
+      if (t === false) { img.classList.add('gl-fallback'); return; }
+      if (!t || img.classList.contains('gl-fallback')) return;
+      const card = box.parentElement;
+      const alpha = parseFloat(getComputedStyle(card).opacity);
+      if (!(alpha > 0.001)) return;
+      let h = hover.get(card) || 0;
+      h += ((card.classList.contains('is-hovered') ? 1 : 0) - h) * 0.12;
+      hover.set(card, h);
+      const boxA = b.width / b.height, texA = t.w / t.h;
+      let sx = 1, sy = 1;
+      if (texA > boxA) sx = boxA / texA; else sy = texA / boxA;
+      gl.uniform4f(loc.u_cover, sx, sy, (1 - sx) / 2, (1 - sy) / 2);
+      gl.uniform4f(loc.u_rect, b.left - r.left, b.top - r.top, b.width, b.height);
+      gl.uniform1f(loc.u_alpha, alpha);
+      gl.uniform1f(loc.u_hover, h);
+      gl.bindTexture(gl.TEXTURE_2D, t.tex);
+      gl.drawElements(gl.TRIANGLES, SEG * SEG * 6, gl.UNSIGNED_SHORT, 0);
+    });
+  }
+
+  api.attach = (w, g) => {
+    if (failed) return;
+    if (!gl) {
+      try { if (!setup()) { failed = true; return; } }
+      catch (e) { console.warn('WebGL carousel disabled:', e); failed = true; return; }
+    }
+    wrap = w; grid = g;
+    if (canvas.parentNode !== wrap) wrap.appendChild(canvas);
+    dpr = Math.min(window.devicePixelRatio || 1, window.matchMedia('(max-width:768px)').matches ? 1.5 : 2);
+    wrap.classList.add('gl-on');
+    api.on = true;
+    if (!raf) raf = requestAnimationFrame(frame);
+  };
+  api.pause = () => { if (raf) cancelAnimationFrame(raf); raf = null; };
+  api.detach = () => {
+    api.pause();
+    api.on = false;
+    if (wrap) wrap.classList.remove('gl-on');
+    if (canvas) canvas.remove();
+  };
+  return api;
+})();
 
 function renderList(projects) {
   const list = document.getElementById('home-list');
@@ -1826,7 +2258,7 @@ function renderList(projects) {
       li.className = 'work-item';
       anime.set(li, { opacity: 0 });
       li.dataset.pid = p.id;
-      li.addEventListener('click', () => navigate('#/project/' + p.id));
+      li.addEventListener('click', () => navigate(projectUrl(p.id)));
 
       const beforeEl = document.createElement('span');
       beforeEl.className = 'work-item-before';
@@ -1905,7 +2337,7 @@ function renderList(projects) {
       });
     }
     const link = document.createElement('a');
-    link.href = '#/project/' + p.id;
+    link.href = projectUrl(p.id);
     link.className = 'list-row-link';
     link.style.cssText = `display:grid;grid-template-columns:2.2fr 1fr auto;gap:var(--space-4);align-items:center;padding:var(--space-4) 0;padding-right:100px;color:var(--ink);text-decoration:none;transition:opacity 0.2s`;
     link.addEventListener('click', e => { e.preventDefault(); });
@@ -1937,7 +2369,7 @@ function renderList(projects) {
 
 function renderProject() {
   const proj = content.projects.find(p => p.id === currentProjectId);
-  if (!proj) { navigate('#/'); return; }
+  if (!proj) { navigate(homeUrl()); return; }
 
   // Sidebar
   const setEditable = (el, field) => {
@@ -1954,7 +2386,8 @@ function renderProject() {
     proj.title = titleEl.textContent.trim();
     proj.id = slugify(proj.title);
     currentProjectId = proj.id;
-    history.replaceState(null, '', '#/project/' + proj.id);
+    history.replaceState(null, '', projectUrl(proj.id));
+    _lastRouteKey = 'project:' + proj.id;
     saveContent();
   } : null;
   setEditable(document.getElementById('proj-client'), 'client');
@@ -2064,6 +2497,9 @@ function renderProject() {
     });
   }
 
+  renderHero(proj);
+  renderOutcomes(proj);
+
   // Blocks
   const blocksEl = document.getElementById('project-blocks');
   blocksEl.innerHTML = '';
@@ -2102,7 +2538,9 @@ function renderProject() {
       imgWrap.style.cssText = `width:100%;max-width:100%;aspect-ratio:${b.aspect||'4/5'};background-color:var(--paper-deep);position:relative;overflow:hidden`;
       if (b.src) {
         const bImg = document.createElement('img');
-        bImg.src = safeImgUrl(b.src);
+        setImgSrc(bImg, b.src, '(max-width:768px) 100vw, ' + Math.round((b.span || 12) / 12 * 72) + 'vw');
+        bImg.loading = 'lazy';
+        bImg.alt = (proj.client || proj.title || '') + ' — project image';
         bImg.className = 'proj-block-img';
         bImg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block';
         bImg.decoding = 'async';
@@ -2227,23 +2665,22 @@ function renderProject() {
   const idx = content.projects.findIndex(p => p.id === currentProjectId);
   const prev = content.projects[(idx-1+n)%n];
   const next = content.projects[(idx+1)%n];
-  document.getElementById('proj-prev').href = '#/project/' + prev.id;
+  document.getElementById('proj-prev').href = projectUrl(prev.id);
   document.getElementById('proj-prev-title').textContent = prev.title;
-  document.getElementById('proj-next').href = '#/project/' + next.id;
+  document.getElementById('proj-next').href = projectUrl(next.id);
   document.getElementById('proj-next-title').textContent = next.title;
 }
 
 function handleProjNav(e, dir) {
   e.preventDefault();
   const a = document.getElementById(dir === 'prev' ? 'proj-prev' : 'proj-next');
-  const hash = a.href.substring(a.href.indexOf('#'));
-  navigate(hash, dir === 'next' ? 'forward' : 'back');
+  navigate(a.getAttribute('href'), dir === 'next' ? 'forward' : 'back');
 }
 
 // ─── Info overlay ─────────────────────────────────────────────────────────────
 const _PALETTE = {
-  light:{ paper:'#F5F4F1', paperDeep:'#ECEAE4', ink:'#1A1A18', inkMuted:'#767570', line:'#D8D5CD', hdr:'#F5F4F1' },
-  dark: { paper:'#111111', paperDeep:'#1a1a1a', ink:'#f0efe9', inkMuted:'#9a9994', line:'#2e2e2b', hdr:'#111111' }
+  light:{ paper:'#F3F3F1', paperDeep:'#E7E7E4', ink:'#0E0E0D', inkMuted:'#8E8D89', line:'#D9D9D5', hdr:'#F3F3F1' },
+  dark: { paper:'#0C0C0B', paperDeep:'#181817', ink:'#F1F1EF', inkMuted:'#74736F', line:'#272726', hdr:'#0C0C0B' }
 };
 
 function _lerpHex(a, b, t) {
@@ -2397,7 +2834,7 @@ function updateEditUI() {
   btn.textContent = editMode ? 'Done' : 'Edit';
   const dark = document.documentElement.getAttribute('data-theme') === 'dark';
   btn.style.background = editMode ? (dark ? '#2a2a28' : '#fff') : 'transparent';
-  btn.style.color = editMode ? (dark ? '#f0efe9' : '#1A1A18') : '#fff';
+  btn.style.color = editMode ? (dark ? '#F1F1EF' : '#0E0E0D') : '#fff';
 }
 
 function logoutEdit() {
@@ -2639,6 +3076,7 @@ document.getElementById('login-form').addEventListener('submit', function(e) {
   e.preventDefault();
   const val = document.getElementById('login-input').value;
   const errEl = document.getElementById('login-error');
+  if (_fromSnapshot) { errEl.textContent = 'Still loading, try again in a moment.'; errEl.style.display = 'block'; return; }
   const hasPassword = !!(content.editPassword);
 
   if (!hasPassword) {
@@ -2649,12 +3087,12 @@ document.getElementById('login-form').addEventListener('submit', function(e) {
     content.editPassword = val.trim();
     saveContent();
     sessionStorage.setItem(EDIT_AUTH_KEY, val.trim());
-    navigate('#/');
+    navigate(homeUrl());
   } else {
     if (val === content.editPassword) {
       sessionStorage.setItem(EDIT_AUTH_KEY, val);
       errEl.style.display = 'none';
-      navigate('#/');
+      navigate(homeUrl());
     } else {
       const form = document.getElementById('login-form');
       form.classList.remove('pw-shake'); void form.offsetWidth; form.classList.add('pw-shake');
@@ -2673,10 +3111,17 @@ function resetContent() {
 
 // ─── Init ─────────────────────────────────────────────────────────────────────
 function init() {
-  const r = parseHash();
+  if (PATH_ROUTES) {
+    const m = (location.hash || '').match(/^#\/project\/([^/]+)/);
+    if (m) history.replaceState(null, '', projectUrl(decodeURIComponent(m[1])));
+    else if (location.hash === '#/') history.replaceState(null, '', '/');
+  }
+  const r = parseRoute();
+  _lastRouteKey = r.view + ':' + r.id;
   currentView = r.view;
   currentProjectId = r.id;
   render();
+  updateMeta();
   clockTimer = setInterval(updateClock, 1000);
   setTimeout(updateClock, 50);
   window.addEventListener('resize', () => { if (currentView === 'home') setCarouselAvail(); }, { passive: true });
@@ -2685,53 +3130,43 @@ function init() {
   });
 }
 
-// ─── Loader ───────────────────────────────────────────────────────────────────
-let _loaderDone = false;
-let _loaderContent = null;
+// ─── Boot ─────────────────────────────────────────────────────────────────────
+let _fromSnapshot = false;
 
-function _finishLoader() {
-  if (!_loaderDone || !_loaderContent) return;
-  content = _loaderContent;
-  // Fix any project IDs that don't match their current title
-  let idsMigrated = false;
-  (content.projects || []).forEach(p => {
+function prepareContent(c) {
+  normalizeAspects(c);
+  let migrated = false;
+  (c.projects || []).forEach(p => {
     const correct = slugify(p.title);
-    if (correct && correct !== p.id) { p.id = correct; idsMigrated = true; }
+    if (correct && correct !== p.id) { p.id = correct; migrated = true; }
   });
-  if (idsMigrated) saveContent();
-  const loader = document.getElementById('page-loader');
-  // Sweep the loader up and away, revealing the site beneath
-  anime({
-    targets: loader,
-    translateY: [0, '-100%'],
-    duration: 680,
-    easing: 'cubicBezier(0.76,0,0.24,1)',
-    complete: () => { loader.style.display = 'none'; anime.set(loader, { translateY: 0 }); }
-  });
-  if (!checkAuth()) { /* pw-form submit calls init() */ } else { init(); }
+  return migrated;
 }
 
-function _startLoaderAnim() {
-  anime({
-    targets: '#loader-clip-rect',
-    width: [0, 308],
-    duration: 1100,
-    delay: 60,
-    easing: 'easeInOutQuart',
-    complete: () => { _loaderDone = true; setTimeout(_finishLoader, 220); }
-  });
+function startApp(c) {
+  content = c;
+  if (prepareContent(content) && !_fromSnapshot) saveContent();
+  if (checkAuth()) init();
 }
 
 // Apply saved theme instantly on load (no animation)
 (function(){ const t = localStorage.getItem('dae_theme') || 'light'; _applyThemeInstant(t); })();
 
-if (document.fonts) { document.fonts.ready.then(_startLoaderAnim); }
-else { setTimeout(_startLoaderAnim, 60); }
-
-loadContent().then(c => {
-  _loaderContent = c;
-  _finishLoader();
-});
+// Render instantly from the build snapshot, then quietly pick up live CMS content.
+function boot() {
+  const snap = window.__BUILD__ && window.__BUILD__.content;
+  if (!snap || location.hash === '#/login') { loadContent().then(startApp); return; }
+  _fromSnapshot = true;
+  startApp(JSON.parse(JSON.stringify(snap)));
+  loadContent().then(fresh => {
+    prepareContent(fresh);
+    content = fresh;
+    _fromSnapshot = false;
+    if (isEditAuthed()) render();
+  });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
 
 // Expose globals needed by inline event handlers
 window.toggleInfo = toggleInfo;
@@ -2746,6 +3181,8 @@ window.resetContent = resetContent;
 window.triggerUpload = triggerUpload;
 window.onFile = onFile;
 window.handleProjNav = handleProjNav;
+window.homeUrl = homeUrl;
+window.trackLead = trackLead;
 </script>
 <div id="scroll-progress"></div>
 <div id="carousel-active-title"></div>
