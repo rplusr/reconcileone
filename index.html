@@ -39,7 +39,7 @@
 @font-face{font-family:"BDO Grotesk";src:url("/fonts/BDOGrotesk-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"BDO Grotesk";src:url("/fonts/BDOGrotesk-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
 @font-face{font-family:"BDO Grotesk";src:url("/fonts/BDOGrotesk-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
-*,*::before,*::after{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+*,*::before,*::after{letter-spacing:-0.25px!important;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 
 :root{
   --font:"BDO Grotesk",system-ui,sans-serif;
@@ -95,7 +95,7 @@ body.is-home #page-wrap{display:flex;flex-direction:column;height:calc(100dvh - 
 body.is-home #page-wrap>div{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 body.is-home #home-view{flex:1;min-height:0;display:flex!important;flex-direction:column}
 body.is-home #home-view>section#work{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:20px!important;overflow:hidden}
-#sticky-bottom{display:none!important}
+body.is-home #sticky-bottom{display:none!important}
 #home-carousel-wrap.carousel-mode{
   margin-top:0;
   margin-left:calc(-1 * var(--page-margin));
@@ -164,14 +164,14 @@ body.is-home #home-view>section#work{flex:1;min-height:0;display:flex;flex-direc
 }
 /* Labels — in-flow ABOVE each thumbnail, visible on hover */
 .carousel-card .c-labels{
-  padding-bottom:8px;
+  padding-bottom:10px;
   padding-top:0;
   flex-shrink:0
 }
 .carousel-card .c-title{
   display:block;
-  font-size:var(--fs-small);
-  font-weight:400;
+  font-size:clamp(1rem,1.15vw,1.25rem);
+  font-weight:700;line-height:1.1;
   letter-spacing:-0.02em;
   color:var(--ink);
   white-space:nowrap;
@@ -184,7 +184,7 @@ body.is-home #home-view>section#work{flex:1;min-height:0;display:flex;flex-direc
 .carousel-card .c-cat{
   display:block;
   margin-top:2px;
-  font-size:var(--fs-small);
+  font-size:clamp(0.875rem,0.95vw,1rem);line-height:1.2;
   font-weight:400;
   color:var(--ink-muted);
   white-space:nowrap;
@@ -375,7 +375,7 @@ body.is-home #home-intro{display:block}
   backdrop-filter:blur(14px);
   -webkit-backdrop-filter:blur(14px);
   z-index:40;
-  font-size:11px;
+  font-size:var(--fs-small);
   color:var(--ink-muted)
 }
 #sticky-bottom>*{white-space:nowrap}
@@ -522,11 +522,6 @@ body.is-home #home-intro{display:block}
 .oc-quote p{font-size:clamp(1.5rem,2.8vw,2.6rem);font-weight:500;line-height:1.08;color:var(--ink);margin:0;text-wrap:balance;min-height:1.08em;max-width:22ch}
 .oc-quote cite{display:block;font-style:normal;font-size:var(--fs-small);color:var(--ink-muted);margin-top:16px;min-height:1.2em}
 [data-placeholder]:empty::before{content:attr(data-placeholder);color:var(--ink-muted);opacity:.7}
-#proj-cta{margin-top:var(--space-7);padding-top:var(--space-4);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-end;gap:var(--space-3) var(--space-5);flex-wrap:wrap}
-#proj-cta .cta-q,#proj-cta a{font-size:clamp(1.75rem,4.4vw,3.75rem);font-weight:500;line-height:1;margin:0;text-decoration:none}
-#proj-cta .cta-q{color:var(--ink-muted)}
-#proj-cta a{color:var(--ink)}
-#proj-cta a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.12em}
 #cta-btn{color:var(--ink)!important;text-decoration:none;white-space:nowrap}
 @media(max-width:768px){
   .oc-cols{grid-template-columns:1fr}
@@ -637,7 +632,6 @@ body.is-home #home-intro{display:block}
           </div>
         </div>
       </div>
-      <div id="proj-cta"><p class="cta-q">Have a project like this?</p><a id="proj-cta-link" href="mailto:contact@danielsans.net" onclick="trackLead('project')">Start a project →</a></div>
       <div id="proj-nav" style="display:flex;justify-content:space-between;gap:var(--space-5);margin-top:144px">
         <a id="proj-prev" href="#" onclick="handleProjNav(event,'prev')" class="pn-link" style="display:flex;flex-direction:column;gap:6px;color:var(--ink);text-decoration:none;max-width:45%;transition:opacity 0.2s">
           <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:0.04em;color:var(--ink-muted)">← Previous</span>
@@ -1202,7 +1196,6 @@ function render() {
   renderFooter();
   const ctaProj = currentView === 'project' ? content.projects.find(p => p.id === currentProjectId) : null;
   document.getElementById('cta-btn').href = ctaHref(ctaProj);
-  document.getElementById('proj-cta-link').href = ctaHref(ctaProj);
   renderInfoOverlay();
   updateEditUI();
   updateViewBtns();
@@ -1527,7 +1520,7 @@ function renderGrid(projects) {
     const titleEl = document.createElement('div');
     titleEl.className = 'c-title';
     const clientRaw = p.client || p.title || '';
-    titleEl.textContent = '• ' + clientRaw;
+    titleEl.textContent = clientRaw;
     labels.appendChild(titleEl);
 
     const catEl = document.createElement('div');
