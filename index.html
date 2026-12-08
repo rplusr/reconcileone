@@ -522,7 +522,12 @@ body.is-home #home-intro{display:block}
 .oc-quote p{font-size:clamp(1.5rem,2.8vw,2.6rem);font-weight:500;line-height:1.08;color:var(--ink);margin:0;text-wrap:balance;min-height:1.08em;max-width:22ch}
 .oc-quote cite{display:block;font-style:normal;font-size:var(--fs-small);color:var(--ink-muted);margin-top:16px;min-height:1.2em}
 [data-placeholder]:empty::before{content:attr(data-placeholder);color:var(--ink-muted);opacity:.7}
-#cta-btn{color:var(--ink)!important;text-decoration:none;white-space:nowrap}
+#cta-btn{color:var(--ink)!important;text-decoration:none;white-space:nowrap;position:relative;--scribble:#FF5A1F}
+#cta-btn:hover{background:none!important}
+#cta-btn .scribble{position:absolute;left:8px;right:6px;top:calc(100% + 1px);width:calc(100% - 14px);height:9px;overflow:visible;pointer-events:none}
+#cta-btn .scribble path{fill:none;stroke:var(--scribble);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset .45s cubic-bezier(.55,0,.45,1)}
+#cta-btn:hover .scribble path,#cta-btn:focus-visible .scribble path{stroke-dashoffset:0;transition-duration:.7s;transition-timing-function:cubic-bezier(.65,0,.25,1)}
+@media (prefers-reduced-motion:reduce){#cta-btn .scribble path{transition:none}}
 @media(max-width:768px){
   .oc-cols{grid-template-columns:1fr}
   #proj-hero-img{width:100%;height:auto}
@@ -560,7 +565,7 @@ body.is-home #home-intro{display:block}
       <button id="info-btn" onclick="toggleInfo()" class="nav-btn" style="background:none;border:none;color:var(--ink);padding:5px 10px;border-radius:6px;font:inherit;font-size:var(--fs-small);line-height:1;transition:background 0.16s ease">
         <span id="info-label">Info</span>
       </button>
-      <a id="cta-btn" class="nav-btn" href="mailto:contact@danielsans.net" onclick="trackLead('header')">Start a project</a>
+      <a id="cta-btn" class="nav-btn" href="mailto:contact@danielsans.net" onclick="trackLead('header')"><span>Start a project</span><svg class="scribble" viewBox="0 0 120 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 7.5C14 4.6 24 9.4 36 6.8 48 4.2 57 8.9 70 6.6 83 4.3 95 8.4 117 5.9M9 12.2C30 9.6 55 12.8 78 10.6 92 9.3 104 11.6 113 10.9"/></svg></a>
       <button id="dark-toggle" onclick="toggleDarkMode()" title="Toggle dark mode">
         <span id="dark-icon" style="display:flex;align-items:center"></span>
       </button>
