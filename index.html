@@ -2116,7 +2116,8 @@ function renderGrid(projects) {
       const recent = _touchHistory.filter(h => now - h.t < 80);
       const avg = recent.length ? recent.reduce((s, h) => s + h.dx, 0) / recent.length : 0;
       vel = avg * 2.4;
-      if (Math.abs(vel) > MIN_VEL && !rafId) rafId = requestAnimationFrame(tick);
+      if (Math.abs(vel) > MIN_VEL) { if (!rafId) rafId = requestAnimationFrame(tick); }
+      else GLC.vel = 0;
     };
 
     // ── Event wiring ───────────────────────────────────────────────────────────
@@ -2700,6 +2701,34 @@ const GLC = (() => {
     return t;
   }
 
+  // CSS version of the shader's sheet deformation, for items drawn as DOM.
+  function warpBox(box, r) {
+    box.classList.add('gl-dom-box');
+    const s = Math.abs(velS);
+    if (s < 0.006) { if (box.style.transform) box.style.transform = ''; return; }
+    const cr = box.parentElement.getBoundingClientRect();
+    const cx = cr.left + box.offsetLeft + box.offsetWidth / 2 - r.left;
+    const cy = cr.top + box.offsetTop + box.offsetHeight / 2 - r.top;
+    if (cx < -box.offsetWidth || cx > r.width + box.offsetWidth) { if (box.style.transform) box.style.transform = ''; return; }
+    const shift = (cy / r.height - 0.5) * -velS * 70 + (cx - r.width / 2) * 0.035 * s;
+    const lift = -Math.sin(Math.max(0, Math.min(1, cx / r.width)) * Math.PI) * s * 20;
+    const skew = Math.atan(-velS * 70 / r.height);
+    box.style.transform = `translate3d(${shift.toFixed(2)}px, ${lift.toFixed(2)}px, 0) skewX(${skew.toFixed(4)}rad) scaleX(${(1 + 0.035 * s).toFixed(4)})`;
+  }
+
+  // Touch devices: no WebGL. Every card is a live DOM element warped with CSS, so
+  // images, videos and animated SVGs all move in exact sync with the finger.
+  function domFrame() {
+    raf = requestAnimationFrame(domFrame);
+    if (document.hidden) return;
+    const target = reduced ? 0 : Math.max(-1, Math.min(1, api.vel / 45));
+    velS += (target - velS) * 0.09;
+    if (Math.abs(velS) < 0.0005) velS = 0;
+    const r = wrap.getBoundingClientRect();
+    const area = { left: r.left, top: r.top - 56, width: r.width, height: r.height + 112 };
+    grid.querySelectorAll('.c-img-box').forEach(b => warpBox(b, area));
+  }
+
   function frame(now) {
     raf = requestAnimationFrame(frame);
     if (document.hidden) return;
@@ -2728,20 +2757,7 @@ const GLC = (() => {
         if (!domOnly) { img.parentElement.style.transform = ''; img.parentElement.classList.remove('gl-dom-box'); }
       }
     });
-    grid.querySelectorAll('.c-img.gl-dom, .c-img.gl-fallback').forEach(img => {
-      const box = img.parentElement;
-      box.classList.add('gl-dom-box');
-      const s = Math.abs(velS);
-      if (s < 0.006) { if (box.style.transform) box.style.transform = ''; return; }
-      const cr = box.parentElement.getBoundingClientRect();
-      const cx = cr.left + box.offsetLeft + box.offsetWidth / 2 - r.left;
-      const cy = cr.top + box.offsetTop + box.offsetHeight / 2 - r.top;
-      if (cx < -box.offsetWidth || cx > r.width + box.offsetWidth) return;
-      const shift = (cy / r.height - 0.5) * -velS * 70 + (cx - r.width / 2) * 0.035 * s;
-      const lift = -Math.sin(Math.max(0, Math.min(1, cx / r.width)) * Math.PI) * s * 20;
-      const skew = Math.atan(-velS * 70 / r.height);
-      box.style.transform = `translate(${shift.toFixed(2)}px, ${lift.toFixed(2)}px) skewX(${skew.toFixed(4)}rad) scaleX(${(1 + 0.035 * s).toFixed(4)})`;
-    });
+    grid.querySelectorAll('.c-img.gl-dom, .c-img.gl-fallback').forEach(img => warpBox(img.parentElement, r));
 
     grid.querySelectorAll('.c-img').forEach(img => {
       if (img.classList.contains('gl-dom')) return;
@@ -2775,6 +2791,14 @@ const GLC = (() => {
   }
 
   api.attach = (w, g) => {
+    if (window.matchMedia('(max-width:768px), (pointer:coarse)').matches) {
+      if (canvas) canvas.remove();
+      w.classList.remove('gl-on');
+      wrap = w; grid = g;
+      api.on = false;
+      if (!raf) raf = requestAnimationFrame(domFrame);
+      return;
+    }
     if (failed) return;
     if (!gl) {
       try { if (!setup()) { failed = true; return; } }
@@ -2791,6 +2815,7 @@ const GLC = (() => {
   api.detach = () => {
     api.pause();
     api.on = false;
+    if (grid) grid.querySelectorAll('.gl-dom-box').forEach(b => { b.style.transform = ''; });
     if (wrap) wrap.classList.remove('gl-on');
     if (canvas) canvas.remove();
   };
