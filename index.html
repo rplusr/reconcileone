@@ -523,9 +523,10 @@ html{scrollbar-gutter:stable}
 .oc-label{display:block;font-size:var(--fs-small);color:var(--ink-muted);margin-bottom:10px}
 .oc-text{font-size:clamp(1rem,1.25vw,1.2rem);line-height:1.35;color:var(--ink);text-wrap:pretty;margin:0;min-height:1.35em}
 .oc-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-5) var(--space-4)}
-.oc-num{display:block;font-size:var(--fs-title);font-weight:700;line-height:1.08;font-variant-numeric:tabular-nums;color:var(--ink)}
-.oc-source{display:inline-block;margin-top:6px;font-size:var(--fs-small);font-style:italic;color:var(--ink-muted);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
-.oc-source:hover{color:var(--ink)}
+.oc-num{display:block;font-size:var(--fs-title);font-weight:700;line-height:1.08;color:var(--ink)}
+.oc-source{display:inline-block;width:.8em;height:.8em;margin-left:1px;vertical-align:-.02em;color:var(--ink-muted);transition:color .2s,transform .2s}
+.oc-source svg{width:100%;height:100%;display:block;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.oc-source:hover{color:var(--ink);transform:translate(1px,-1px)}
 .oc-mlabel{display:block;font-size:var(--fs-small);line-height:1.35;color:var(--ink-muted);margin-top:6px;max-width:32ch}
 .oc-quote{margin:0}
 .oc-quote p{font-size:clamp(1.5rem,2.8vw,2.6rem);font-weight:500;line-height:1.08;color:var(--ink);margin:0;text-wrap:balance;min-height:1.08em;max-width:22ch}
@@ -2326,8 +2327,10 @@ function renderOutcomes(proj) {
         src.href = safeUrl(source);
         src.target = '_blank';
         src.rel = 'noopener noreferrer';
-        src.textContent = 'Source';
-        item.appendChild(src);
+        src.setAttribute('aria-label', 'Source (opens in a new tab)');
+        src.title = 'Source';
+        src.innerHTML = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5h5.5V7M8.5 1.5 1.5 8.5"/></svg>';
+        lab.append('\u00a0', src);
       }
       row.appendChild(item);
     });
