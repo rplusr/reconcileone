@@ -1130,21 +1130,24 @@ function canViewTransition() {
 }
 
 // Name the on-screen carousel thumbnail for a project so the hero can morph back into it.
-function nameReturnCard(id) {
+// Name the on-screen carousel thumbnail for a project so the hero can shrink back
+// into it. Waits briefly for that image to decode so the snapshot isn't blank.
+async function nameReturnCard(id) {
   const vw = window.innerWidth;
   let best = null, bestD = Infinity;
   document.querySelectorAll(`#home-grid .carousel-card[data-pid="${CSS.escape(id)}"] .c-img`).forEach(img => {
-    const r = img.getBoundingClientRect();
-    if (!r.width || r.right < 0 || r.left > vw || !img.complete || !img.naturalWidth) return;
+    const r = img.parentElement.getBoundingClientRect();
+    if (!r.width || r.right < 0 || r.left > vw) return;
     const d = Math.abs(r.left + r.width / 2 - vw / 2);
     if (d < bestD) { bestD = d; best = img; }
   });
-  if (best) {
-    best.classList.add('vt-src');
-    best.parentElement.classList.add('vt-box');
-    best.parentElement.style.viewTransitionName = 'proj-hero';
-    document.documentElement.style.setProperty('--vt-pos', `${best.dataset.fx ?? 50}% ${best.dataset.fy ?? 50}%`);
-  }
+  if (!best) return;
+  best.loading = 'eager';
+  await Promise.race([best.decode().catch(() => {}), new Promise(r => setTimeout(r, 350))]);
+  best.classList.add('vt-src');
+  best.parentElement.classList.add('vt-box');
+  best.parentElement.style.viewTransitionName = 'proj-hero';
+  document.documentElement.style.setProperty('--vt-pos', `${best.dataset.fx ?? 50}% ${best.dataset.fy ?? 50}%`);
 }
 
 // Every route change goes through one view transition: header stays put, pages
@@ -1160,9 +1163,9 @@ function transitionTo(update, toHome) {
   }
   transitioning = true;
   _inVT = true;
-  const vt = document.startViewTransition(() => {
+  const vt = document.startViewTransition(async () => {
     update();
-    if (fromId && currentView === 'home') nameReturnCard(fromId);
+    if (fromId && currentView === 'home') await nameReturnCard(fromId);
   });
   vt.finished.finally(() => {
     transitioning = false;
@@ -1232,6 +1235,7 @@ window.addEventListener('popstate', () => {
   setTimeout(showPage, 20);
 });
 window.addEventListener('hashchange', () => {
+  if (transitioning) return;
   const r = parseRoute();
   if (r.view + ':' + r.id === _lastRouteKey) return;
   applyRoute();
