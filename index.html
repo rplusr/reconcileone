@@ -716,6 +716,7 @@ html{scrollbar-gutter:stable}
 <div id="login-view" style="display:none;position:fixed;inset:0;background:var(--paper);z-index:150;flex-direction:column;justify-content:center;align-items:center;gap:40px">
   <div id="login-heading" style="font-size:clamp(1.4rem,2.2vw,2rem);font-weight:400;letter-spacing:-0.03em;color:var(--ink)"></div>
   <form id="login-form" style="display:flex;flex-direction:column;align-items:center;gap:14px">
+    <input id="login-email" type="email" placeholder="Email" autocomplete="username" style="display:none;border:none;border-bottom:1.5px solid var(--ink);padding:10px 0;font:inherit;font-size:1rem;width:220px;outline:none;text-align:center;background:transparent;color:var(--ink)"/>
     <input id="login-input" type="password" placeholder="Password" style="border:none;border-bottom:1.5px solid var(--ink);padding:10px 0;font:inherit;font-size:1rem;width:220px;outline:none;text-align:center;background:transparent;color:var(--ink);letter-spacing:0.04em"/>
     <div id="login-confirm-wrap" style="display:none">
       <input id="login-confirm" type="password" placeholder="Confirm password" style="border:none;border-bottom:1.5px solid var(--ink);padding:10px 0;font:inherit;font-size:1rem;width:220px;outline:none;text-align:center;background:transparent;color:var(--ink);letter-spacing:0.04em"/>
@@ -760,6 +761,11 @@ const DB = 'https://danielsans-2b350-default-rtdb.asia-southeast1.firebasedataba
 // Set this to your Firebase Database Secret (Project settings → Service accounts → Database secrets)
 // Then set Firebase rules: { "rules": { ".read": true, ".write": "auth != null" } }
 const FIREBASE_SECRET = '';
+// Web API key from Firebase console → Project settings → General. It is public by design;
+// writes are protected by the database rules, which only accept the signed-in editor.
+const FIREBASE_API_KEY = '';
+const FB_AUTH_KEY = 'dae_fb_auth';
+const UNSYNCED_KEY = 'dae_unsynced';
 const SUPABASE_URL = 'https://uusuhjlvyjixaemmglbs.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV1c3Voamx2eWppeGFlbW1nbGJzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyOTY0NTgsImV4cCI6MjA5Nzg3MjQ1OH0.GGI_x_W6Uk76GabycdXEuZvjh0U7imZsnM-jDxSirx0';
 const SUPABASE_BUCKET = 'portfolio-images';
@@ -771,7 +777,40 @@ let transitioning = false, animateCards = false;
 let uploadPath = null;
 let clockTimer = null;
 
+function fbSession() {
+  try { return JSON.parse(sessionStorage.getItem(FB_AUTH_KEY) || 'null'); } catch (e) { return null; }
+}
+function fbStore(idToken, refreshToken, expiresIn) {
+  const s = { idToken, refreshToken, exp: Date.now() + (Number(expiresIn) - 60) * 1000 };
+  sessionStorage.setItem(FB_AUTH_KEY, JSON.stringify(s));
+  return s;
+}
+async function fbSignIn(email, password) {
+  const res = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + FIREBASE_API_KEY, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password, returnSecureToken: true })
+  });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(d.error && d.error.message || 'Sign-in failed');
+  return fbStore(d.idToken, d.refreshToken, d.expiresIn);
+}
+async function fbToken() {
+  const s = fbSession();
+  if (!s) return null;
+  if (Date.now() < s.exp) return s.idToken;
+  const res = await fetch('https://securetoken.googleapis.com/v1/token?key=' + FIREBASE_API_KEY, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(s.refreshToken)
+  });
+  if (!res.ok) { sessionStorage.removeItem(FB_AUTH_KEY); return null; }
+  const d = await res.json();
+  return fbStore(d.id_token, d.refresh_token, d.expires_in).idToken;
+}
+
 function isEditAuthed() {
+  if (FIREBASE_API_KEY) return !!fbSession();
   const stored = sessionStorage.getItem(EDIT_AUTH_KEY);
   return stored && content.editPassword && stored === content.editPassword;
 }
@@ -848,6 +887,13 @@ async function loadContent() {
     }
   } catch(e) { console.warn('Firebase unreachable, using local cache'); }
 
+  let unsynced = false;
+  try { unsynced = localStorage.getItem(UNSYNCED_KEY) === '1'; } catch (e) {}
+  if (unsynced && localData && localData.projects) {
+    normalizeAspects(localData);
+    return localData;
+  }
+
   if (firebaseData) {
     mergeLocalImages(firebaseData, localData);
     normalizeAspects(firebaseData);
@@ -889,7 +935,7 @@ function normalizeAspect(str) {
   return aspectRatio(w, h);
 }
 
-function showSaveStatus(msg, color) {
+function showSaveStatus(msg, color, sticky) {
   const el = document.getElementById('save-status');
   if (!el) return;
   el.textContent = msg;
@@ -897,10 +943,14 @@ function showSaveStatus(msg, color) {
   el.style.display = 'inline';
   el.style.opacity = '1';
   clearTimeout(el._t);
-  el._t = setTimeout(() => { el.style.opacity = '0'; }, 2000);
+  if (!sticky) el._t = setTimeout(() => { el.style.opacity = '0'; }, 2000);
 }
 
-function saveContent() {
+function setUnsynced(on) {
+  try { on ? localStorage.setItem(UNSYNCED_KEY, '1') : localStorage.removeItem(UNSYNCED_KEY); } catch (e) {}
+}
+
+async function saveContent() {
   // Never write to Firebase unless edit-authenticated
   if (!isEditAuthed()) {
     console.warn('saveContent blocked: not edit-authenticated');
@@ -915,25 +965,35 @@ function saveContent() {
       localStorage.setItem(KEY, JSON.stringify(stripped));
     } catch(e2) { console.warn('localStorage full, skipping local save'); }
   }
+  setUnsynced(true);
   showSaveStatus('Saving…', 'rgba(255,255,255,0.6)');
-  const secret = typeof FIREBASE_SECRET !== 'undefined' && FIREBASE_SECRET ? '?auth=' + encodeURIComponent(FIREBASE_SECRET) : '';
-  fetch(DB + secret, {
-    method: 'PUT',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify(stripImages(content))
-  })
-  .then(res => {
+  let auth = '';
+  if (FIREBASE_API_KEY) {
+    const token = await fbToken().catch(() => null);
+    if (!token) { showSaveStatus('Not saved: please log in again', '#fca5a5', true); return; }
+    auth = '?auth=' + encodeURIComponent(token);
+  } else if (typeof FIREBASE_SECRET !== 'undefined' && FIREBASE_SECRET) {
+    auth = '?auth=' + encodeURIComponent(FIREBASE_SECRET);
+  }
+  try {
+    const res = await fetch(DB + auth, {
+      method: 'PUT',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(stripImages(content))
+    });
     if (res.ok) {
+      setUnsynced(false);
       showSaveStatus('Saved ✓', '#6ee7b7');
     } else {
-      res.text().then(t => console.error('Firebase error:', res.status, t));
-      showSaveStatus('Save failed ✗', '#fca5a5');
+      const t = await res.text().catch(() => '');
+      console.error('Firebase error:', res.status, t);
+      const denied = res.status === 401 || res.status === 403;
+      showSaveStatus(denied ? 'Not saved: database rejected the change (kept on this device)' : 'Not saved (kept on this device)', '#fca5a5', true);
     }
-  })
-  .catch(e => {
+  } catch (e) {
     console.error('Firebase save failed:', e);
-    showSaveStatus('Save failed ✗', '#fca5a5');
-  });
+    showSaveStatus('Not saved: offline (kept on this device)', '#fca5a5', true);
+  }
 }
 
 // ─── Auth ─────────────────────────────────────────────────────────────────────
@@ -1304,7 +1364,9 @@ function render() {
 }
 
 function renderLoginView() {
-  const hasPassword = !!(content.editPassword);
+  const emailEl = document.getElementById('login-email');
+  emailEl.style.display = FIREBASE_API_KEY ? 'block' : 'none';
+  const hasPassword = FIREBASE_API_KEY ? true : !!(content.editPassword);
   const heading = document.getElementById('login-heading');
   const confirmWrap = document.getElementById('login-confirm-wrap');
   const submitBtn = document.getElementById('login-submit-btn');
@@ -2155,7 +2217,9 @@ function renderOutcomes(proj) {
     el.contentEditable = true;
     el.dataset.ed = '';
     el.dataset.placeholder = placeholder;
-    el.onblur = () => { proj[field] = (multiline ? el.innerText : el.textContent).trim(); saveContent(); };
+    const commit = () => { proj[field] = (multiline ? el.innerText : el.textContent).trim(); saveContent(); };
+    el.onblur = () => { clearTimeout(el._save); commit(); };
+    el.oninput = () => { clearTimeout(el._save); el._save = setTimeout(commit, 900); };
   };
   const filled = f => proj[f] && String(proj[f]).trim();
 
@@ -3043,10 +3107,12 @@ function updateEditUI() {
 function logoutEdit() {
   editMode = false;
   sessionStorage.removeItem(EDIT_AUTH_KEY);
+  sessionStorage.removeItem(FB_AUTH_KEY);
   render();
 }
 
 function changeEditPassword() {
+  if (FIREBASE_API_KEY) { alert('Change your password in the Firebase console under Authentication → Users.'); return; }
   const pw = prompt('New editor password (leave blank to remove):');
   if (pw === null) return;
   content.editPassword = pw.trim();
@@ -3279,6 +3345,20 @@ document.getElementById('login-form').addEventListener('submit', function(e) {
   e.preventDefault();
   const val = document.getElementById('login-input').value;
   const errEl = document.getElementById('login-error');
+  if (FIREBASE_API_KEY) {
+    const email = document.getElementById('login-email').value.trim();
+    const btn = document.getElementById('login-submit-btn');
+    btn.disabled = true;
+    fbSignIn(email, val)
+      .then(() => { errEl.style.display = 'none'; navigate(homeUrl()); })
+      .catch(err => {
+        errEl.textContent = /INVALID|PASSWORD|EMAIL/.test(err.message) ? 'Incorrect email or password.' : 'Sign-in failed: ' + err.message;
+        errEl.style.display = 'block';
+        document.getElementById('login-input').value = '';
+      })
+      .finally(() => { btn.disabled = false; });
+    return;
+  }
   if (_fromSnapshot) { errEl.textContent = 'Still loading, try again in a moment.'; errEl.style.display = 'block'; return; }
   const hasPassword = !!(content.editPassword);
 
@@ -3337,6 +3417,12 @@ function init() {
 // ─── Boot ─────────────────────────────────────────────────────────────────────
 let _fromSnapshot = false;
 
+function retryUnsynced() {
+  let unsynced = false;
+  try { unsynced = localStorage.getItem(UNSYNCED_KEY) === '1'; } catch (e) {}
+  if (unsynced && !_fromSnapshot && isEditAuthed()) saveContent();
+}
+
 function stripSecrets(c) {
   const { editPassword, password, ...rest } = c || {};
   return rest;
@@ -3355,6 +3441,7 @@ function prepareContent(c) {
 function startApp(c) {
   content = c;
   if (prepareContent(content) && !_fromSnapshot) saveContent();
+  retryUnsynced();
   if (checkAuth()) init();
 }
 
@@ -3372,6 +3459,7 @@ function boot() {
     const changed = JSON.stringify(stripSecrets(fresh)) !== JSON.stringify(stripSecrets(content));
     content = fresh;
     _fromSnapshot = false;
+    retryUnsynced();
     // Live CMS is newer than the build: redraw in place without replaying entrances.
     if ((changed || isEditAuthed()) && !transitioning && currentView !== 'login') {
       _inVT = true;
