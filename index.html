@@ -516,12 +516,13 @@ html{scrollbar-gutter:stable}
 #proj-hero{margin-bottom:var(--space-6)}
 #proj-hero-img{display:block;height:clamp(320px,74vh,900px);width:auto;max-width:100%;object-fit:cover;background:var(--paper-deep)}
 #proj-outcomes{display:flex;flex-direction:column;gap:var(--space-6);margin-bottom:var(--space-6)}
-#proj-outcomes:empty{display:none}
+#proj-outcomes:empty,#proj-metrics:empty{display:none}
+#proj-metrics{margin-top:var(--space-6)}
 .oc-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4)}
 .oc-label{display:block;font-size:var(--fs-small);color:var(--ink-muted);margin-bottom:10px}
 .oc-text{font-size:clamp(1rem,1.25vw,1.2rem);line-height:1.35;color:var(--ink);text-wrap:pretty;margin:0;min-height:1.35em}
-.oc-metrics{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-6)}
-.oc-num{display:block;font-size:clamp(2.75rem,6vw,5.5rem);font-weight:500;line-height:.92;color:var(--ink)}
+.oc-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:var(--space-5) var(--space-4)}
+.oc-num{display:block;font-size:clamp(2.25rem,4.2vw,4.25rem);font-weight:500;line-height:.92;color:var(--ink)}
 .oc-mlabel{display:block;font-size:var(--fs-small);color:var(--ink-muted);margin-top:10px;max-width:24ch}
 .oc-quote{margin:0}
 .oc-quote p{font-size:clamp(1.5rem,2.8vw,2.6rem);font-weight:500;line-height:1.08;color:var(--ink);margin:0;text-wrap:balance;min-height:1.08em;max-width:22ch}
@@ -538,6 +539,7 @@ html{scrollbar-gutter:stable}
 #info-close:hover{transform:rotate(90deg)}
 @media(max-width:768px){
   .oc-cols{grid-template-columns:1fr}
+  .oc-metrics{grid-template-columns:1fr 1fr}
   #proj-hero-img{width:100%;height:auto}
 }
 
@@ -638,6 +640,7 @@ html{scrollbar-gutter:stable}
           <div id="proj-hero" style="display:none"><img id="proj-hero-img" alt="" decoding="async" fetchpriority="high"></div>
           <div id="proj-outcomes"></div>
           <div id="project-blocks" style="display:grid;grid-template-columns:repeat(12,1fr);gap:12px;align-items:start"></div>
+          <div id="proj-metrics"></div>
           <div id="add-blocks" style="display:none;gap:10px;margin-top:var(--space-5)">
             <button onclick="addBlock('image')" class="ghost-btn">Image block</button>
             <button onclick="addBlock('video')" class="ghost-btn">Video block</button>
@@ -2170,6 +2173,8 @@ function renderOutcomes(proj) {
   });
   if (cols.children.length) root.appendChild(cols);
 
+  const mroot = document.getElementById('proj-metrics');
+  mroot.innerHTML = '';
   const metrics = String(proj.metrics || '').split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0]);
   if (editMode) {
     const m = document.createElement('div');
@@ -2181,7 +2186,7 @@ function renderOutcomes(proj) {
     lab.textContent = 'Numbers';
     const box = document.createElement('div');
     box.append(lab, m);
-    root.appendChild(box);
+    mroot.appendChild(box);
   } else if (metrics.length) {
     const row = document.createElement('div');
     row.className = 'oc-metrics';
@@ -2196,7 +2201,7 @@ function renderOutcomes(proj) {
       item.append(num, lab);
       row.appendChild(item);
     });
-    root.appendChild(row);
+    mroot.appendChild(row);
   }
 
   if (editMode || filled('quote')) {
