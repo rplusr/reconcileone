@@ -510,6 +510,7 @@ html:has(body:not(.is-home)){scrollbar-gutter:stable}
 
 /* ── Case study ── */
 #proj-hero{width:100%;margin-bottom:12px}
+#proj-hero-vid{display:block;width:100%;height:auto;object-fit:cover;background:var(--paper-deep)}
 #proj-hero-img{display:block;width:100%!important;max-width:none;height:auto!important;object-fit:cover;background:var(--paper-deep)}
 #proj-outcomes{display:flex;flex-direction:column;gap:var(--space-6);margin:var(--space-5) 0}
 #proj-outcomes:empty,#proj-metrics:empty{display:none}
@@ -1146,7 +1147,10 @@ async function nameReturnCard(id) {
   });
   if (!best) return;
   best.loading = 'eager';
-  await Promise.race([best.decode().catch(() => {}), new Promise(r => setTimeout(r, 350))]);
+  const ready = best.tagName === 'VIDEO'
+    ? new Promise(r => { if (mediaReady(best)) r(); else best.addEventListener('loadeddata', r, { once: true }); })
+    : best.decode().catch(() => {});
+  await Promise.race([ready, new Promise(r => setTimeout(r, 350))]);
   best.classList.add('vt-src');
   best.parentElement.classList.add('vt-box');
   best.parentElement.style.viewTransitionName = 'proj-hero';
@@ -1155,8 +1159,13 @@ async function nameReturnCard(id) {
 
 // Every route change goes through one view transition: header stays put, pages
 // crossfade, and the project image morphs between thumbnail and hero both ways.
+function heroEl() {
+  const v = document.getElementById('proj-hero-vid');
+  return v && v.style.display !== 'none' ? v : document.getElementById('proj-hero-img');
+}
+
 function transitionTo(update, toHome) {
-  const hero = document.getElementById('proj-hero-img');
+  const hero = heroEl();
   const fromId = currentView === 'project' ? currentProjectId : null;
   if (fromId && toHome && hero && hero.offsetParent) {
     const r = hero.getBoundingClientRect();
@@ -1175,7 +1184,7 @@ function transitionTo(update, toHome) {
     _inVT = false;
     document.querySelectorAll('.vt-src').forEach(el => { el.classList.remove('vt-src'); el.style.viewTransitionName = ''; });
     document.querySelectorAll('.vt-box').forEach(el => { el.classList.remove('vt-box'); el.style.viewTransitionName = ''; });
-    if (hero) hero.style.viewTransitionName = '';
+    [document.getElementById('proj-hero-img'), document.getElementById('proj-hero-vid')].forEach(h => { if (h) h.style.viewTransitionName = ''; });
     upgradeHero();
   });
 }
@@ -1185,7 +1194,7 @@ function transitionTo(update, toHome) {
 function upgradeHero() {
   const hero = document.getElementById('proj-hero-img');
   const proj = currentView === 'project' && content.projects.find(p => p.id === currentProjectId);
-  if (!hero || !proj || !proj.image || hero.hasAttribute('srcset') || !imgVariant(proj.image)) return;
+  if (!hero || !proj || !proj.image || isVideoUrl(proj.image) || hero.hasAttribute('srcset') || !imgVariant(proj.image)) return;
   const probe = new Image();
   setImgSrc(probe, proj.image, '(max-width:768px) 100vw, 75vw');
   probe.decode().then(() => setImgSrc(hero, proj.image, '(max-width:768px) 100vw, 75vw')).catch(() => {});
@@ -1220,14 +1229,14 @@ function openProject(id, card) {
   const g = document.getElementById('home-grid');
   if (transitioning || (g && g._dragDist > 6)) return;
   const img = card && card.querySelector('.c-img');
-  if (img && img.complete && img.naturalWidth && canViewTransition()) {
+  if (img && mediaReady(img) && canViewTransition()) {
     const box = img.parentElement;
     img.classList.add('vt-src');
     box.classList.add('vt-box');
     box.style.viewTransitionName = 'proj-hero';
     document.documentElement.style.setProperty('--vt-pos', `${img.dataset.fx ?? 50}% ${img.dataset.fy ?? 50}%`);
     _vtSrc = img.currentSrc || img.src;
-    _vtAspect = img.naturalWidth + ' / ' + img.naturalHeight;
+    _vtAspect = img.tagName === 'VIDEO' ? img.videoWidth + ' / ' + img.videoHeight : img.naturalWidth + ' / ' + img.naturalHeight;
   }
   navigate(projectUrl(id), 'forward');
 }
@@ -1624,7 +1633,30 @@ function renderGrid(projects) {
     imgBox.style.height = boxH;
 
     let _cardW = '';
-    if (p.image) {
+    if (p.image && isVideoUrl(p.image)) {
+      const vid = document.createElement('video');
+      vid.className = 'c-img c-vid';
+      ['muted', 'loop', 'playsinline', 'autoplay'].forEach(a => vid.setAttribute(a, ''));
+      vid.muted = true;
+      vid.preload = i < 4 ? 'auto' : 'metadata';
+      if (!/^data:/.test(p.image)) vid.crossOrigin = 'anonymous';
+      vid.onerror = () => {
+        if (!vid.hasAttribute('crossorigin')) return;
+        vid.onerror = null;
+        vid.removeAttribute('crossorigin');
+        vid.classList.add('gl-fallback');
+        vid.src = safeImgUrl(p.image);
+        vid.play().catch(() => {});
+      };
+      vid.src = safeImgUrl(p.image);
+      vid.setAttribute('aria-label', (p.client || p.title || 'Project') + ' — ' + (p.descriptor || p.role || 'brand identity') + ' by Dan Elliott');
+      vid.style.objectPosition = `${focus.x}% ${focus.y}%`;
+      vid.dataset.fx = focus.x;
+      vid.dataset.fy = focus.y;
+      _cardW = boxW;
+      imgBox.style.width = _cardW;
+      imgBox.appendChild(vid);
+    } else if (p.image) {
       const img = document.createElement('img');
       img.className = 'c-img';
       if (!imgVariant(p.image) && !/^data:/.test(p.image)) img.crossOrigin = 'anonymous';
@@ -1718,7 +1750,7 @@ function renderGrid(projects) {
       // Action chips below arrows
       const chips = document.createElement('div');
       chips.style.cssText = 'position:absolute;top:46px;left:8px;display:flex;gap:5px;flex-wrap:wrap;z-index:5';
-      const imgBtn = makeChip(p.image ? 'Replace' : 'Add image', () => triggerUpload('project.'+p.id+'.image'));
+      const imgBtn = makeChip(p.image ? 'Replace' : 'Add image / video', () => triggerUpload('project.'+p.id+'.image'));
       const eyeBtn = makeChip(p.hidden ? 'Show' : 'Hide', () => { p.hidden = !p.hidden; saveContent(); renderHome(); });
       eyeBtn.style.background = p.hidden ? '#1C6CEB' : 'rgba(30,30,28,0.55)';
       const delBtn = makeChip('Delete', () => { if (confirm('Delete?')) { content.projects = content.projects.filter(x => x.id !== p.id); saveContent(); renderHome(); } });
@@ -1775,6 +1807,7 @@ function renderGrid(projects) {
       // clones appear immediately — no slide-up animation
       cl.style.animation = 'none';
       cl.style.opacity = '';
+      cl.querySelectorAll('video').forEach(v => { v.muted = true; v.play().catch(() => {}); });
       // re-wire title hover on clones
       const pid = cl.dataset.pid;
       const proj = projects.find(p => p.id === pid);
@@ -2100,6 +2133,13 @@ function renderGrid(projects) {
 
 // ─── Images ───────────────────────────────────────────────────────────────────
 // Build-time manifest maps CMS image URLs to locally hosted, resized WebP variants.
+function isVideoUrl(url) {
+  return /^data:video\//.test(url || '') || /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url || '');
+}
+function mediaReady(el) {
+  return el.tagName === 'VIDEO' ? el.readyState >= 2 && el.videoWidth > 0 : el.complete && el.naturalWidth > 0;
+}
+
 function imgVariant(url) {
   const m = window.__BUILD__ && window.__BUILD__.images;
   return (m && url && m[url]) || null;
@@ -2250,8 +2290,33 @@ function trackLead(placement) {
 function renderHero(proj) {
   const wrap = document.getElementById('proj-hero');
   const img = document.getElementById('proj-hero-img');
-  if (!proj.image || editMode) { wrap.style.display = 'none'; _vtSrc = null; return; }
+  let vid = document.getElementById('proj-hero-vid');
+  if (!vid) {
+    vid = document.createElement('video');
+    vid.id = 'proj-hero-vid';
+    ['muted', 'loop', 'playsinline', 'autoplay'].forEach(a => vid.setAttribute(a, ''));
+    vid.muted = true;
+    vid.style.display = 'none';
+    wrap.appendChild(vid);
+  }
+  if (!proj.image || editMode) { wrap.style.display = 'none'; vid.pause(); _vtSrc = null; return; }
   wrap.style.display = '';
+  if (isVideoUrl(proj.image)) {
+    img.style.display = 'none';
+    vid.style.display = 'block';
+    const src = safeImgUrl(proj.image);
+    if (vid.getAttribute('src') !== src) vid.src = src;
+    vid.setAttribute('aria-label', (proj.client || proj.title || '') + ' — ' + (proj.descriptor || proj.role || 'brand identity'));
+    vid.style.aspectRatio = _vtAspect || '';
+    vid.style.viewTransitionName = _vtSrc ? 'proj-hero' : '';
+    _vtSrc = null;
+    _vtAspect = null;
+    vid.play().catch(() => {});
+    return;
+  }
+  vid.pause();
+  vid.style.display = 'none';
+  img.style.display = '';
   img.alt = (proj.client || proj.title || '') + ' — ' + (proj.descriptor || proj.role || 'brand identity') + ' by Dan Elliott';
   const natural = (imgVariant(proj.image) || {}).a;
   img.style.aspectRatio = _vtAspect || String(natural || proj.aspect || '4/5').replace('/', ' / ');
@@ -2510,7 +2575,24 @@ const GLC = (() => {
     return true;
   }
 
+  const videoTex = new WeakMap();
   function texFor(img) {
+    const isVid = img.tagName === 'VIDEO';
+    if (isVid) {
+      if (!mediaReady(img)) return null;
+      let t = videoTex.get(img);
+      if (t === false) return false;
+      if (!t) { t = { tex: gl.createTexture(), w: img.videoWidth, h: img.videoHeight, video: true }; videoTex.set(img, t); }
+      gl.bindTexture(gl.TEXTURE_2D, t.tex);
+      try {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      } catch (e) { gl.deleteTexture(t.tex); videoTex.set(img, false); return false; }
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      return t;
+    }
     const key = img.currentSrc || img.src;
     if (!key || !img.complete || !img.naturalWidth) return null;
     if (textures.has(key)) return textures.get(key);

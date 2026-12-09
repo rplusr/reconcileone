@@ -164,7 +164,7 @@ function projectSsr(p, all, images, content) {
   const v = images[p.image];
   const parts = [`<div id="ssr"><nav><a href="/">${esc(content.name || 'Dan Elliott')}</a></nav><article>`,
     `<h1>${esc(name)}</h1><p>${esc(desc)}</p>`];
-  if (p.image) parts.push(`<img src="${esc(variantSrc(v, p.image))}" alt="${esc(`${name} — ${desc}`)}">`);
+  if (p.image && !/\.(mp4|webm|mov|m4v)(\?|$)/i.test(p.image)) parts.push(`<img src="${esc(variantSrc(v, p.image))}" alt="${esc(`${name} — ${desc}`)}">`);
   for (const [f, label] of [['problem', 'The problem'], ['move', 'The move'], ['result', 'The result']]) {
     if (p[f]) parts.push(`<h2>${label}</h2><p>${esc(p[f])}</p>`);
   }
