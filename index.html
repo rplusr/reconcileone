@@ -497,13 +497,18 @@ body.is-home #home-intro{display:block}
 .gl-on .c-img.vt-src,.gl-on .c-img.gl-fallback{opacity:1}
 
 /* ── View transitions ── */
+html{scrollbar-gutter:stable}
+#site-header{view-transition-name:site-header}
+::view-transition-group(site-header){animation-duration:.3s}
+::view-transition-image-pair(proj-hero){overflow:hidden}
+::view-transition-new(proj-hero){height:100%;object-fit:cover}
 ::view-transition-group(proj-hero){animation-duration:.8s;animation-timing-function:cubic-bezier(.76,0,.24,1)}
 ::view-transition-old(proj-hero),::view-transition-new(proj-hero){animation:none;mix-blend-mode:normal}
 ::view-transition-old(proj-hero){display:none}
-::view-transition-old(root){animation:.3s cubic-bezier(.4,0,1,1) both vt-out}
-::view-transition-new(root){animation:.55s cubic-bezier(0,0,.2,1) .25s both vt-in}
+::view-transition-old(root){animation:.26s cubic-bezier(.4,0,1,1) both vt-out}
+::view-transition-new(root){animation:.42s cubic-bezier(.2,0,0,1) .06s both vt-in}
 @keyframes vt-out{to{opacity:0}}
-@keyframes vt-in{from{opacity:0;transform:translateY(14px)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 
 /* ── Case study ── */
@@ -610,9 +615,9 @@ body.is-home #home-intro{display:block}
 
     <!-- PROJECT VIEW -->
     <main id="project-view" style="display:none;padding-top:var(--space-5);padding-bottom:60px">
-      <a href="/" id="back-link" onclick="navigate(homeUrl(),'back');return false" style="font-size:var(--fs-small);color:var(--ink-muted);text-decoration:none;display:inline-block;padding-bottom:12px;animation:fadeUp 0.35s ease both">← Index</a>
+      <a href="/" id="back-link" onclick="navigate(homeUrl(),'back');return false" style="font-size:var(--fs-small);color:var(--ink-muted);text-decoration:none;display:inline-block;padding-bottom:12px">← Index</a>
       <div id="project-split" style="display:flex;gap:12px;margin-top:12px;align-items:flex-start">
-        <div id="project-sidebar" style="flex:0 0 26%;min-width:0;display:flex;flex-direction:column;gap:16px;position:sticky;top:60px;align-self:flex-start;padding-right:12px;animation:fadeUp 0.45s ease 60ms both">
+        <div id="project-sidebar" style="flex:0 0 26%;min-width:0;display:flex;flex-direction:column;gap:16px;position:sticky;top:60px;align-self:flex-start;padding-right:12px">
           <h1 id="proj-title" data-ed style="font-size:clamp(1.125rem,2.7vw,2.25rem);font-weight:700;letter-spacing:-0.04em;line-height:1.0;color:var(--ink)"></h1>
           <div style="display:flex;flex-direction:column;gap:12px">
             <div style="display:flex;flex-direction:column;gap:4px">
@@ -1000,12 +1005,12 @@ document.getElementById('pw-form').addEventListener('submit', function(e) {
 const PATH_ROUTES = !!window.__BUILD__;
 function homeUrl() { return PATH_ROUTES ? '/' : '#/'; }
 function projectUrl(id) { return PATH_ROUTES ? '/work/' + encodeURIComponent(id) + '/' : '#/project/' + encodeURIComponent(id); }
-function parseRoute() {
-  const h = location.hash || '';
+function parseRoute(loc = location) {
+  const h = loc.hash || '';
   if (h === '#/login') return {view:'login', id:null};
   let m = h.match(/^#\/project\/([^/]+)/);
   if (m) return {view:'project', id:decodeURIComponent(m[1])};
-  m = location.pathname.match(/^\/work\/([^/]+)\/?$/);
+  m = loc.pathname.match(/^\/work\/([^/]+)\/?$/);
   if (m) return {view:'project', id:decodeURIComponent(m[1])};
   return {view:'home', id:null};
 }
@@ -1043,7 +1048,7 @@ function applyRoute() {
   infoOpen = false;
   window.scrollTo(0, 0);
   if (r.view !== 'login' && !isEditAuthed()) editMode = false;
-  animateCards = true;
+  animateCards = !_inVT;
   render();
   animateCards = false;
   updateMeta();
@@ -1056,24 +1061,60 @@ function routeTo(href, replace) {
   applyRoute();
 }
 
-function navigate(href, dir, opts) {
+let _inVT = false;
+let _vtAspect = null;
+
+function canViewTransition() {
+  return !!document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+// Name the on-screen carousel thumbnail for a project so the hero can morph back into it.
+function nameReturnCard(id) {
+  const vw = window.innerWidth;
+  let best = null, bestD = Infinity;
+  document.querySelectorAll(`#home-grid .carousel-card[data-pid="${CSS.escape(id)}"] .c-img`).forEach(img => {
+    const r = img.getBoundingClientRect();
+    if (!r.width || r.right < 0 || r.left > vw || !img.complete || !img.naturalWidth) return;
+    const d = Math.abs(r.left + r.width / 2 - vw / 2);
+    if (d < bestD) { bestD = d; best = img; }
+  });
+  if (best) { best.classList.add('vt-src'); best.style.viewTransitionName = 'proj-hero'; }
+}
+
+// Every route change goes through one view transition: header stays put, pages
+// crossfade, and the project image morphs between thumbnail and hero both ways.
+function transitionTo(update, toHome) {
+  const hero = document.getElementById('proj-hero-img');
+  const fromId = currentView === 'project' ? currentProjectId : null;
+  if (fromId && toHome && hero && hero.offsetParent) {
+    const r = hero.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < window.innerHeight) hero.style.viewTransitionName = 'proj-hero';
+  } else if (hero && !_vtSrc) {
+    hero.style.viewTransitionName = '';
+  }
+  transitioning = true;
+  _inVT = true;
+  const vt = document.startViewTransition(() => {
+    update();
+    if (fromId && currentView === 'home') nameReturnCard(fromId);
+  });
+  vt.finished.finally(() => {
+    transitioning = false;
+    _inVT = false;
+    document.querySelectorAll('.vt-src').forEach(el => { el.classList.remove('vt-src'); el.style.viewTransitionName = ''; });
+    if (hero) hero.style.viewTransitionName = '';
+  });
+}
+
+function navigate(href, dir) {
   if (transitioning) return;
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (opts && opts.vt && document.startViewTransition && !reduced) {
-    transitioning = true;
-    const vt = document.startViewTransition(() => routeTo(href));
-    vt.finished.finally(() => {
-      transitioning = false;
-      document.querySelectorAll('.vt-src').forEach(el => { el.classList.remove('vt-src'); el.style.viewTransitionName = ''; });
-      const hero = document.getElementById('proj-hero-img');
-      if (hero) hero.style.viewTransitionName = '';
-    });
+  if (currentView === 'login') { transitioning = true; routeTo(href); setTimeout(showPage, 20); return; }
+  if (canViewTransition()) {
+    transitionTo(() => routeTo(href), parseRoute(new URL(href, location.href)).view === 'home');
     return;
   }
   transitioning = true;
   setNavDot(true);
-  if (currentView === 'login') { routeTo(href); setTimeout(showPage, 20); return; }
-
   _navDir = dir || (new URL(href, location.href).pathname === '/' && !/project/.test(href) ? 'back' : 'forward');
   const wrap = document.getElementById('page-wrap');
   const mobile = window.innerWidth <= 768;
@@ -1094,17 +1135,20 @@ function openProject(id, card) {
   const g = document.getElementById('home-grid');
   if (transitioning || (g && g._dragDist > 6)) return;
   const img = card && card.querySelector('.c-img');
-  if (img && img.complete && img.naturalWidth && document.startViewTransition) {
+  if (img && img.complete && img.naturalWidth && canViewTransition()) {
     img.classList.add('vt-src');
     img.style.viewTransitionName = 'proj-hero';
     _vtSrc = img.currentSrc || img.src;
-    navigate(projectUrl(id), 'forward', { vt: true });
-  } else {
-    navigate(projectUrl(id), 'forward');
+    _vtAspect = img.naturalWidth + ' / ' + img.naturalHeight;
   }
+  navigate(projectUrl(id), 'forward');
 }
 
-window.addEventListener('popstate', () => { applyRoute(); setTimeout(showPage, 20); });
+window.addEventListener('popstate', () => {
+  if (canViewTransition() && !transitioning) { transitionTo(applyRoute, parseRoute().view === 'home'); return; }
+  applyRoute();
+  setTimeout(showPage, 20);
+});
 window.addEventListener('hashchange', () => {
   const r = parseRoute();
   if (r.view + ':' + r.id === _lastRouteKey) return;
@@ -1448,6 +1492,7 @@ function parseAspect(str) {
   return (p[0] && p[1]) ? p[0] / p[1] : 0.75;
 }
 
+let _carouselOffset = 0;
 function renderGrid(projects) {
   const grid = document.getElementById('home-grid');
   const wrap = document.getElementById('home-carousel-wrap');
@@ -1472,7 +1517,8 @@ function renderGrid(projects) {
   projects.forEach((p, i) => {
     const card = document.createElement('div');
     card.className = 'carousel-card';
-    card.style.opacity = editMode ? '1' : '0';
+    const entrance = !editMode && !_inVT;
+    card.style.opacity = entrance ? '0' : '';
     card.dataset.pid = p.id;
     if (p.hidden && editMode) card.style.opacity = '0.38';
 
@@ -1559,7 +1605,7 @@ function renderGrid(projects) {
       card.addEventListener('click', () => openProject(p.id, card));
       card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openProject(p.id, card); } });
 
-      anime.set(card, { opacity: 0 });
+      if (entrance) anime.set(card, { opacity: 0 });
     } else {
       // Reorder arrows top-left / top-right
       const arrows = document.createElement('div');
@@ -1623,7 +1669,7 @@ function renderGrid(projects) {
     after.forEach(c => grid.appendChild(c));
 
     // Staggered entrance — swing in from center outward
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!_inVT && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       requestAnimationFrame(() => {
         anime({
           targets: origCards,
@@ -1658,15 +1704,18 @@ function renderGrid(projects) {
     let setW = 0;         // width of one card set
     let initialised = false;
 
+    // Restore the previous scroll offset within the middle copy so returning
+    // from a project lands where you left, and the hero can morph back to its card.
     const initPos = () => {
       setW = getSetWidth();
-      // Start at the beginning of the middle copy
-      pos = setW;
-      grid.scrollLeft = pos;
+      if (!setW) return;
+      pos = setW + ((_carouselOffset % setW) + setW) % setW;
+      grid.scrollLeft = Math.round(pos);
+      _carouselOffset = pos - setW;
       initialised = true;
     };
+    initPos();
 
-    // Wait one frame for layout
     requestAnimationFrame(() => { requestAnimationFrame(() => {
       initPos();
       requestAnimationFrame(() => {
@@ -1771,6 +1820,7 @@ function renderGrid(projects) {
         if (pos < setW)      pos += setW;
       }
       grid.scrollLeft = Math.round(pos);
+      _carouselOffset = pos - setW;
       GLC.vel = vel;
       applyMotionFx(vel);
       updateMobileTitle();
@@ -1809,6 +1859,7 @@ function renderGrid(projects) {
         if (pos < setW)      pos += setW;
       }
       grid.scrollLeft = Math.round(pos);
+      _carouselOffset = pos - setW;
       grid._dragDist += Math.abs(dx);
       GLC.vel = dx;
       applyMotionFx(dx);
@@ -1858,6 +1909,7 @@ function renderGrid(projects) {
         if (pos < setW)      pos += setW;
       }
       grid.scrollLeft = Math.round(pos);
+      _carouselOffset = pos - setW;
       GLC.vel = dx;
       updateMobileTitle();
     };
@@ -2074,7 +2126,9 @@ function renderHero(proj) {
   if (!proj.image || editMode) { wrap.style.display = 'none'; _vtSrc = null; return; }
   wrap.style.display = '';
   img.alt = (proj.client || proj.title || '') + ' — ' + (proj.descriptor || proj.role || 'brand identity') + ' by Dan Elliott';
-  img.style.aspectRatio = String(proj.aspect || '4/5').replace('/', ' / ');
+  const natural = (imgVariant(proj.image) || {}).a;
+  img.style.aspectRatio = _vtAspect || String(natural || proj.aspect || '4/5').replace('/', ' / ');
+  _vtAspect = null;
   if (_vtSrc) {
     img.removeAttribute('srcset');
     img.src = _vtSrc;
