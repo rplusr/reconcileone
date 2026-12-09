@@ -1610,10 +1610,10 @@ function renderGrid(projects) {
   grid.style.gridAutoRows = '';
   grid.style.gap = '';
 
-  // Two standard card shapes, same width: tall (1228×2000) and short (1228×1460).
+  // Two standard card shapes: tall (1400×2000) and short (1228×1460).
   const isMobileLayout = window.matchMedia('(max-width:768px)').matches;
   const baseH = isMobileLayout ? 'clamp(220px,42vh,380px)' : 'clamp(340px,62vh,800px)';
-  const THUMB_W = 1228 / 2000, SHORT_H = 1460 / 2000;
+  const THUMB_W = 1228 / 2000, TALL_W = 1400 / 2000, SHORT_H = 1460 / 2000;
 
   projects.forEach((p, i) => {
     const card = document.createElement('div');
@@ -1625,7 +1625,7 @@ function renderGrid(projects) {
 
     const size = p.thumbSize === 'tall' || p.thumbSize === 'short' ? p.thumbSize : (i % 2 ? 'short' : 'tall');
     const boxH = size === 'tall' ? baseH : `calc(${baseH} * ${SHORT_H})`;
-    const boxW = `calc(${baseH} * ${THUMB_W.toFixed(4)})`;
+    const boxW = `calc(${baseH} * ${(size === 'tall' ? TALL_W : THUMB_W).toFixed(4)})`;
     const focus = p.thumbFocus || { x: 50, y: 50 };
 
     const imgBox = document.createElement('div');
