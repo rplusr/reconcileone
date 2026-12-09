@@ -1236,7 +1236,7 @@ function openProject(id, card) {
     box.style.viewTransitionName = 'proj-hero';
     document.documentElement.style.setProperty('--vt-pos', `${img.dataset.fx ?? 50}% ${img.dataset.fy ?? 50}%`);
     _vtSrc = img.currentSrc || img.src;
-    _vtAspect = img.tagName === 'VIDEO' ? img.videoWidth + ' / ' + img.videoHeight : img.naturalWidth + ' / ' + img.naturalHeight;
+    _vtAspect = img.tagName === 'VIDEO' ? img.videoWidth + ' / ' + img.videoHeight : (img.naturalWidth ? img.naturalWidth + ' / ' + img.naturalHeight : null);
   }
   navigate(projectUrl(id), 'forward');
 }
@@ -2136,8 +2136,13 @@ function renderGrid(projects) {
 function isVideoUrl(url) {
   return /^data:video\//.test(url || '') || /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url || '');
 }
+function isLiveImage(url) {
+  return /\.(svg|gif)(\?|#|$)/i.test(url || '') || /^data:image\/(svg|gif)/i.test(url || '');
+}
 function mediaReady(el) {
-  return el.tagName === 'VIDEO' ? el.readyState >= 2 && el.videoWidth > 0 : el.complete && el.naturalWidth > 0;
+  if (el.tagName === 'VIDEO') return el.readyState >= 2 && el.videoWidth > 0;
+  // SVGs without width/height report 0 natural size but still render
+  return el.complete && (el.naturalWidth > 0 || /svg/i.test(el.currentSrc || el.src));
 }
 
 function imgVariant(url) {
@@ -2576,8 +2581,41 @@ const GLC = (() => {
   }
 
   const videoTex = new WeakMap();
-  function texFor(img) {
+  const liveTex = new WeakMap();
+  const params = () => {
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  };
+  function texFor(img, box) {
     const isVid = img.tagName === 'VIDEO';
+    const src = img.currentSrc || img.src;
+    // Animated SVGs and GIFs: re-capture the current frame every draw. SVGs are
+    // rasterised at the card's on-screen size so they stay sharp.
+    if (!isVid && isLiveImage(src)) {
+      if (!mediaReady(img)) return null;
+      let t = liveTex.get(img);
+      if (t === false) return false;
+      const nw = img.naturalWidth || 1024, nh = img.naturalHeight || 1024;
+      if (!t) { t = { tex: gl.createTexture(), w: nw, h: nh, canvas: /svg/i.test(src) ? document.createElement('canvas') : null }; liveTex.set(img, t); }
+      gl.bindTexture(gl.TEXTURE_2D, t.tex);
+      try {
+        if (t.canvas) {
+          const k = Math.max(box.width * dpr / nw, box.height * dpr / nh);
+          const cw = Math.min(2048, Math.max(1, Math.ceil(nw * k))), ch = Math.min(2048, Math.max(1, Math.ceil(nh * k)));
+          if (t.canvas.width !== cw || t.canvas.height !== ch) { t.canvas.width = cw; t.canvas.height = ch; }
+          const ctx = t.canvas.getContext('2d');
+          ctx.clearRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, t.canvas);
+        } else {
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        }
+      } catch (e) { gl.deleteTexture(t.tex); liveTex.set(img, false); return false; }
+      params();
+      return t;
+    }
     if (isVid) {
       if (!mediaReady(img)) return null;
       let t = videoTex.get(img);
@@ -2637,7 +2675,7 @@ const GLC = (() => {
       const box = img.parentElement;
       const b = box.getBoundingClientRect();
       if (!b.width || b.right < r.left - 80 || b.left > r.right + 80) return;
-      const t = texFor(img);
+      const t = texFor(img, b);
       if (t === false) { img.classList.add('gl-fallback'); return; }
       if (!t || img.classList.contains('gl-fallback')) return;
       const card = box.parentElement;
@@ -3499,7 +3537,7 @@ function onFile(e) {
         try {
           const url = await uploadToStorage(raw, f.type, Date.now() + '_' + f.name);
           updatePath(path, url);
-          if (path !== 'infoSequence') setAspectOnPath(path, ratio);
+          if (path !== 'infoSequence' && im.naturalWidth && im.naturalHeight) setAspectOnPath(path, ratio);
           saveContent(); uploadPath = null;
           if (path === 'infoSequence') { renderInfoOverlay(); } else { render(); }
         } catch(err) {
