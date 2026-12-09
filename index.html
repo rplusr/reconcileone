@@ -521,7 +521,7 @@ body.is-home #home-intro{display:block}
 .oc-quote p{font-size:clamp(1.5rem,2.8vw,2.6rem);font-weight:500;line-height:1.08;color:var(--ink);margin:0;text-wrap:balance;min-height:1.08em;max-width:22ch}
 .oc-quote cite{display:block;font-style:normal;font-size:var(--fs-small);color:var(--ink-muted);margin-top:16px;min-height:1.2em}
 [data-placeholder]:empty::before{content:attr(data-placeholder);color:var(--ink-muted);opacity:.7}
-#cta-btn{color:var(--ink)!important;text-decoration:none;white-space:nowrap;position:relative;--scribble:#FF5A1F}
+#cta-btn{color:var(--ink)!important;text-decoration:none;white-space:nowrap;position:relative;--scribble:#7700FF}
 #cta-btn:hover{background:none!important}
 #cta-btn .scribble{position:absolute;left:8px;right:6px;top:calc(100% - 3px);width:calc(100% - 14px);height:10px;overflow:visible;pointer-events:none}
 #cta-btn .scribble path,#cta-btn .scribble circle{fill:none;stroke:var(--scribble);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
@@ -1946,7 +1946,7 @@ function initFlightCta() {
   const plane = svg.querySelector('.plane');
   const prop = plane.querySelector('.prop');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const TOW_MS = 750, RELEASE_MS = 650, RETRACT_MS = 320, WAVE = 1.7, STEPS = 48;
+  const TOW_MS = 750, RELEASE_MS = 700, RETRACT_MS = 320, WAVE = 1.7, STEPS = 48;
   const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
   let W = 0, H = 0, t = 0, rel = 0, wave = 0, mode = 'idle', start = 0, from = 0, raf = null;
 
@@ -1982,14 +1982,24 @@ function initFlightCta() {
     prop.setAttribute('transform', `translate(35 8.6) scale(1 ${(0.25 + Math.abs(Math.sin(now / 18)) * 0.75).toFixed(2)}) translate(-35 -8.6)`);
   };
 
+  const towU = x => x * x * (2.4 - 1.4 * x);
   const paint = now => {
     if (!W) return;
-    const u = ease(t);
+    const u = towU(t);
     shape(u, now);
     if (mode === 'tow') planeAt(u, now, 0, 0, 0, Math.min(1, t * 8));
     else if (mode === 'release' || (mode === 'gone' && rel < 1)) {
-      const r = ease(Math.min(1, rel));
-      planeAt(1, now, r * 22, -r * 20, -r * 24, 1 - r);
+      // Carry the towing speed into a climb: forward speed eases off slightly while
+      // lift builds, so the nose pitches up along the curve of the flight path.
+      const e = Math.min(1, rel) * RELEASE_MS;
+      const v0 = 0.6 * (W - 4) / TOW_MS;
+      const lift = 20 / (RELEASE_MS * RELEASE_MS);
+      const dx = v0 * e * (1 - 0.175 * e / RELEASE_MS);
+      const dy = -lift * e * e;
+      const vx = v0 * (1 - 0.35 * e / RELEASE_MS), vy = -2 * lift * e;
+      const climb = Math.atan2(vy, vx) * 57.3 - pa;
+      const fade = rel < 0.35 ? 1 : 1 - ease((rel - 0.35) / 0.65);
+      planeAt(1, now, dx, dy, climb, fade);
     } else { plane.style.opacity = 0; py = null; }
   };
 
