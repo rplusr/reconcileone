@@ -253,6 +253,7 @@ async function main() {
     .map((u, i) => `  <url>\n    <loc>${u}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${i ? '0.8' : '1.0'}</priority>\n  </url>`).join('\n');
   await fs.writeFile(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlsXml}\n</urlset>\n`);
 
+  console.log(`stats: ${visible.filter(p => String(p.metrics || '').trim()).map(p => `${p.id} (${String(p.metrics).trim().split('\n').length})`).join(', ') || 'none'}`);
   console.log(`pages: home + ${visible.length} projects (${visible.map(p => p.id).join(', ')})`);
 }
 

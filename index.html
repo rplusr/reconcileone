@@ -3337,6 +3337,11 @@ function init() {
 // ─── Boot ─────────────────────────────────────────────────────────────────────
 let _fromSnapshot = false;
 
+function stripSecrets(c) {
+  const { editPassword, password, ...rest } = c || {};
+  return rest;
+}
+
 function prepareContent(c) {
   normalizeAspects(c);
   let migrated = false;
@@ -3364,9 +3369,16 @@ function boot() {
   startApp(JSON.parse(JSON.stringify(snap)));
   loadContent().then(fresh => {
     prepareContent(fresh);
+    const changed = JSON.stringify(stripSecrets(fresh)) !== JSON.stringify(stripSecrets(content));
     content = fresh;
     _fromSnapshot = false;
-    if (isEditAuthed()) render();
+    // Live CMS is newer than the build: redraw in place without replaying entrances.
+    if ((changed || isEditAuthed()) && !transitioning && currentView !== 'login') {
+      _inVT = true;
+      render();
+      _inVT = false;
+      updateMeta();
+    }
   });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
