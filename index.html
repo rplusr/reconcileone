@@ -498,15 +498,19 @@ html:has(body:not(.is-home)){scrollbar-gutter:stable}
 #site-header{view-transition-name:site-header}
 ::view-transition-group(site-header){animation-duration:.3s}
 ::view-transition-image-pair(proj-hero){overflow:hidden}
-::view-transition-group(proj-hero){animation-duration:.8s;animation-timing-function:cubic-bezier(.76,0,.24,1)}
+::view-transition-group(proj-hero){animation-duration:.9s;animation-timing-function:cubic-bezier(.7,0,.15,1)}
 ::view-transition-old(proj-hero),::view-transition-new(proj-hero){height:100%;object-fit:cover;object-position:var(--vt-pos,50% 50%)}
-::view-transition-old(proj-hero){animation:.5s cubic-bezier(.4,0,.2,1) both vt-out}
-::view-transition-new(proj-hero){animation:.5s cubic-bezier(.4,0,.2,1) both vt-fade-in}
+::view-transition-old(proj-hero){animation:.35s cubic-bezier(.4,0,.2,1) both vt-out}
+::view-transition-new(proj-hero){animation:.35s cubic-bezier(.4,0,.2,1) both vt-fade-in}
 @keyframes vt-fade-in{from{opacity:0}}
-::view-transition-old(root){animation:.26s cubic-bezier(.4,0,1,1) both vt-out}
-::view-transition-new(root){animation:.42s cubic-bezier(.2,0,0,1) .06s both vt-in}
+/* Returning: keep the shrinking hero (already cropped to the focal point) and only
+   swap to the card snapshot as it lands, so two images never overlap. */
+html.vt-back::view-transition-old(proj-hero){animation:.2s cubic-bezier(.4,0,.2,1) .68s both vt-out}
+html.vt-back::view-transition-new(proj-hero){animation:.2s cubic-bezier(.4,0,.2,1) .68s both vt-fade-in}
+::view-transition-old(root){animation:.22s cubic-bezier(.4,0,1,1) both vt-out}
+::view-transition-new(root){animation:.55s cubic-bezier(.16,1,.3,1) .2s both vt-in}
 @keyframes vt-out{to{opacity:0}}
-@keyframes vt-in{from{opacity:0;transform:translateY(6px)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 
 /* ── Case study ── */
@@ -515,7 +519,7 @@ html:has(body:not(.is-home)){scrollbar-gutter:stable}
 #proj-hero-img{display:block;width:100%!important;max-width:none;height:auto!important;object-fit:cover;background:var(--paper-deep)}
 #proj-outcomes{display:flex;flex-direction:column;gap:var(--space-6);margin:var(--space-5) 0}
 #proj-outcomes:empty,#proj-metrics:empty{display:none}
-#proj-metrics{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid var(--ink);display:grid;grid-template-columns:26% minmax(0,1fr);gap:var(--space-4) 12px}
+#proj-metrics{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid var(--line);display:grid;grid-template-columns:26% minmax(0,1fr);gap:var(--space-4) 12px}
 .oc-mhead{font-size:var(--fs-title);font-weight:700;line-height:1.08;color:var(--ink);margin:0}
 .oc-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4)}
 .oc-label{display:block;font-size:var(--fs-small);color:var(--ink-muted);margin-bottom:10px}
@@ -559,7 +563,7 @@ html:has(body:not(.is-home)){scrollbar-gutter:stable}
   <form id="pw-form" style="display:flex;flex-direction:column;align-items:center;gap:14px">
     <!-- honeypot: bots fill this, humans don't see it -->
     <input id="pw-honey" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none">
-    <input id="pw-input" type="password" placeholder="Password" autofocus style="border:none;border-bottom:1.5px solid var(--ink);padding:10px 0;font:inherit;font-size:1rem;width:220px;outline:none;text-align:center;background:transparent;color:var(--ink);letter-spacing:0.04em"/>
+    <input id="pw-input" type="password" placeholder="Password" autofocus style="border:none;border-bottom:1px solid var(--ink-muted);padding:10px 0;font:inherit;font-size:1rem;width:220px;outline:none;text-align:center;background:transparent;color:var(--ink);letter-spacing:0.04em"/>
     <span id="pw-error" style="display:none;font-size:var(--fs-small);color:#B00;letter-spacing:-0.01em">Incorrect password</span>
     <span id="pw-rate-msg" style="display:none;font-size:var(--fs-small);color:#B00;letter-spacing:-0.01em"></span>
   </form>
@@ -715,10 +719,10 @@ html:has(body:not(.is-home)){scrollbar-gutter:stable}
 <div id="login-view" style="display:none;position:fixed;inset:0;background:var(--paper);z-index:150;flex-direction:column;justify-content:center;align-items:center;gap:40px">
   <div id="login-heading" style="font-size:clamp(1.4rem,2.2vw,2rem);font-weight:400;letter-spacing:-0.03em;color:var(--ink)"></div>
   <form id="login-form" style="display:flex;flex-direction:column;align-items:center;gap:14px">
-    <input id="login-email" type="email" placeholder="Email" autocomplete="username" style="display:none;border:none;border-bottom:1.5px solid var(--ink);padding:10px 0;font:inherit;font-size:1rem;width:220px;outline:none;text-align:center;background:transparent;color:var(--ink)"/>
-    <input id="login-input" type="password" placeholder="Password" style="border:none;border-bottom:1.5px solid var(--ink);padding:10px 0;font:inherit;font-size:1rem;width:220px;outline:none;text-align:center;background:transparent;color:var(--ink);letter-spacing:0.04em"/>
+    <input id="login-email" type="email" placeholder="Email" autocomplete="username" style="display:none;border:none;border-bottom:1px solid var(--ink-muted);padding:10px 0;font:inherit;font-size:1rem;width:220px;outline:none;text-align:center;background:transparent;color:var(--ink)"/>
+    <input id="login-input" type="password" placeholder="Password" style="border:none;border-bottom:1px solid var(--ink-muted);padding:10px 0;font:inherit;font-size:1rem;width:220px;outline:none;text-align:center;background:transparent;color:var(--ink);letter-spacing:0.04em"/>
     <div id="login-confirm-wrap" style="display:none">
-      <input id="login-confirm" type="password" placeholder="Confirm password" style="border:none;border-bottom:1.5px solid var(--ink);padding:10px 0;font:inherit;font-size:1rem;width:220px;outline:none;text-align:center;background:transparent;color:var(--ink);letter-spacing:0.04em"/>
+      <input id="login-confirm" type="password" placeholder="Confirm password" style="border:none;border-bottom:1px solid var(--ink-muted);padding:10px 0;font:inherit;font-size:1rem;width:220px;outline:none;text-align:center;background:transparent;color:var(--ink);letter-spacing:0.04em"/>
     </div>
     <button type="submit" style="background:var(--ink);color:#fff;border:none;font:inherit;font-size:var(--fs-small);cursor:pointer;padding:8px 24px;border-radius:999px;letter-spacing:0.0em" id="login-submit-btn">Enter</button>
     <span id="login-error" style="display:none;font-size:var(--fs-small);color:#B00;letter-spacing:-0.01em"></span>
@@ -1176,6 +1180,7 @@ function transitionTo(update, toHome) {
   }
   transitioning = true;
   _inVT = true;
+  document.documentElement.classList.toggle('vt-back', !!(fromId && toHome));
   const vt = document.startViewTransition(async () => {
     update();
     if (fromId && currentView === 'home') await nameReturnCard(fromId);
@@ -1183,6 +1188,7 @@ function transitionTo(update, toHome) {
   vt.finished.finally(() => {
     transitioning = false;
     _inVT = false;
+    document.documentElement.classList.remove('vt-back');
     document.querySelectorAll('.vt-src').forEach(el => { el.classList.remove('vt-src'); el.style.viewTransitionName = ''; });
     document.querySelectorAll('.vt-box').forEach(el => { el.classList.remove('vt-box'); el.style.viewTransitionName = ''; });
     [document.getElementById('proj-hero-img'), document.getElementById('proj-hero-vid')].forEach(h => { if (h) h.style.viewTransitionName = ''; });
@@ -1835,11 +1841,10 @@ function renderGrid(projects) {
         anime({
           targets: origCards,
           opacity: [0, 1],
-          translateY: [20, 0],
-          rotate: [-1.5, 0],
-          duration: 700,
-          easing: 'cubicBezier(0.22,1,0.36,1)',
-          delay: anime.stagger(55, { from: 'center' }),
+          translateY: [28, 0],
+          duration: 1100,
+          easing: 'cubicBezier(0.16,1,0.3,1)',
+          delay: anime.stagger(70),
           begin: () => origCards.forEach(c => { c.style.opacity = '0'; }),
           complete: () => origCards.forEach(c => { c.style.opacity = ''; c.style.transform = ''; })
         });
@@ -2843,10 +2848,9 @@ function renderList(projects) {
           targets: ul.querySelectorAll('.work-item'),
           opacity: [0, 1],
           translateY: [14, 0],
-          rotate: [-1.5, 0],
-          duration: 600,
-          easing: 'cubicBezier(0.22,1,0.36,1)',
-          delay: anime.stagger(45, { from: 'center' })
+          duration: 800,
+          easing: 'cubicBezier(0.16,1,0.3,1)',
+          delay: anime.stagger(40)
         });
       });
     } else {
@@ -3168,11 +3172,10 @@ function renderProject() {
       anime({
         targets: blocks,
         opacity: [0, 1],
-        translateY: [16, 0],
-        rotate: [-1.5, 0],
-        duration: 650,
-        easing: 'cubicBezier(0.22,1,0.36,1)',
-        delay: anime.stagger(50, { from: 'center' })
+        translateY: [20, 0],
+        duration: 900,
+        easing: 'cubicBezier(0.16,1,0.3,1)',
+        delay: anime.stagger(60)
       });
     });
   } else if (!editMode) {
@@ -3262,7 +3265,7 @@ function applyTheme(theme, animate) {
   _setThemeIcon(theme);
   const proxy = { t: 0 };
   anime({
-    targets: proxy, t: 1, duration: 4200, easing: 'cubicBezier(0.4,0,0.2,1)',
+    targets: proxy, t: 1, duration: 650, easing: 'cubicBezier(0.4,0,0.2,1)',
     update() {
       const t = proxy.t;
       const L = (a,b) => _lerpHex(a, b, t);
@@ -3321,7 +3324,7 @@ function toggleInfo() {
 
     // Bio fades in fast and first
     const bioEl = overlay.querySelector('#info-bio');
-    if (bioEl) anime({ targets: bioEl, opacity: [0, 1], translateY: [14, 0], duration: 380, delay: 80, easing: 'easeOutExpo' });
+    if (bioEl) anime({ targets: bioEl, opacity: [0, 1], translateY: [18, 0], duration: 800, delay: 60, easing: 'cubicBezier(0.16,1,0.3,1)' });
 
     // Stagger remaining content blocks
     const otherEls = Array.from(animEls).filter(el => el !== bioEl);
@@ -3329,22 +3332,22 @@ function toggleInfo() {
       targets: otherEls,
       opacity: [0, 1],
       translateY: [22, 0],
-      duration: 600,
-      delay: anime.stagger(90, { start: 200 }),
-      easing: 'easeOutExpo'
+      duration: 900,
+      delay: anime.stagger(90, { start: 180 }),
+      easing: 'cubicBezier(0.16,1,0.3,1)'
     });
 
     // Animate list items inside columns
     setTimeout(() => {
       const listItems = overlay.querySelectorAll('#info-clients span, #info-capabilities span');
-      anime.set(listItems, { opacity: 0, translateX: -8 });
+      anime.set(listItems, { opacity: 0, translateY: 6 });
       anime({
         targets: listItems,
         opacity: [0, 1],
-        translateX: [-8, 0],
-        duration: 400,
-        delay: anime.stagger(40, { start: 0 }),
-        easing: 'easeOutExpo'
+        translateY: [6, 0],
+        duration: 700,
+        delay: anime.stagger(30, { start: 0 }),
+        easing: 'cubicBezier(0.16,1,0.3,1)'
       });
     }, 300);
 
