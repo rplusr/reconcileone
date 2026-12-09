@@ -490,7 +490,8 @@ body.is-home #home-intro{display:block}
 #home-carousel-wrap{position:relative}
 #gl-carousel{position:absolute;left:0;top:-56px;width:100%;height:calc(100% + 112px);pointer-events:none;z-index:2}
 .gl-on .c-img{opacity:0}
-.gl-on .c-img.vt-src,.gl-on .c-img.gl-fallback{opacity:1}
+.gl-on .c-img.vt-src,.gl-on .c-img.gl-fallback,.gl-on .c-img.gl-dom{opacity:1}
+.gl-on .gl-dom-box{will-change:transform;transform-origin:50% 50%}
 
 /* ── View transitions ── */
 html:has(body:not(.is-home)){scrollbar-gutter:stable}
@@ -1670,6 +1671,7 @@ function renderGrid(projects) {
         img.src = src;
       };
       setImgSrc(img, p.image, isMobileLayout ? '70vw' : '40vw');
+      markAnimatedSvg(img, p.image);
       img.alt = (p.client || p.title || 'Project') + ' — ' + (p.descriptor || p.role || 'brand identity') + ' by Dan Elliott';
       img.decoding = 'async';
       img.loading = i < 4 ? 'eager' : 'lazy';
@@ -1808,6 +1810,8 @@ function renderGrid(projects) {
       cl.style.animation = 'none';
       cl.style.opacity = '';
       cl.querySelectorAll('video').forEach(v => { v.muted = true; v.play().catch(() => {}); });
+      const pr = projects.find(x => x.id === cl.dataset.pid);
+      cl.querySelectorAll('img.c-img').forEach(im => { if (pr) markAnimatedSvg(im, pr.image); });
       // re-wire title hover on clones
       const pid = cl.dataset.pid;
       const proj = projects.find(p => p.id === pid);
@@ -2136,6 +2140,17 @@ function renderGrid(projects) {
 function isVideoUrl(url) {
   return /^data:video\//.test(url || '') || /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url || '');
 }
+// Browsers don't reliably capture an animated SVG's current frame into a canvas/WebGL
+// texture, so animated SVGs stay live DOM images and get the sheet warp via CSS.
+const _svgAnimated = new Map();
+function markAnimatedSvg(img, url) {
+  if (!/\.svg(\?|#|$)/i.test(url || '') && !/^data:image\/svg/i.test(url || '')) return;
+  if (!_svgAnimated.has(url)) {
+    _svgAnimated.set(url, fetch(safeImgUrl(url)).then(r => r.text()).then(t => /<animate|<set[\s>]|@keyframes|animation\s*:/i.test(t)).catch(() => false));
+  }
+  _svgAnimated.get(url).then(anim => { if (anim) img.dataset.anim = '1'; });
+}
+
 function isLiveImage(url) {
   return /\.(svg|gif)(\?|#|$)/i.test(url || '') || /^data:image\/(svg|gif)/i.test(url || '');
 }
@@ -2671,7 +2686,32 @@ const GLC = (() => {
     gl.uniform1f(loc.u_time, now / 1000);
     gl.uniform1i(loc.u_tex, 0);
     gl.activeTexture(gl.TEXTURE0);
+    // Items shown as DOM (live SVGs on browsers that can't capture them, CORS
+    // fallbacks) get the same sheet lean/stretch/arc as the WebGL planes.
     grid.querySelectorAll('.c-img').forEach(img => {
+      const domOnly = img.dataset.anim === '1';
+      if (img.classList.contains('gl-dom') !== domOnly) {
+        img.classList.toggle('gl-dom', domOnly);
+        if (!domOnly) { img.parentElement.style.transform = ''; img.parentElement.classList.remove('gl-dom-box'); }
+      }
+    });
+    grid.querySelectorAll('.c-img.gl-dom, .c-img.gl-fallback').forEach(img => {
+      const box = img.parentElement;
+      box.classList.add('gl-dom-box');
+      const s = Math.abs(velS);
+      if (s < 0.006) { if (box.style.transform) box.style.transform = ''; return; }
+      const cr = box.parentElement.getBoundingClientRect();
+      const cx = cr.left + box.offsetLeft + box.offsetWidth / 2 - r.left;
+      const cy = cr.top + box.offsetTop + box.offsetHeight / 2 - r.top;
+      if (cx < -box.offsetWidth || cx > r.width + box.offsetWidth) return;
+      const shift = (cy / r.height - 0.5) * -velS * 70 + (cx - r.width / 2) * 0.035 * s;
+      const lift = -Math.sin(Math.max(0, Math.min(1, cx / r.width)) * Math.PI) * s * 20;
+      const skew = Math.atan(-velS * 70 / r.height);
+      box.style.transform = `translate(${shift.toFixed(2)}px, ${lift.toFixed(2)}px) skewX(${skew.toFixed(4)}rad) scaleX(${(1 + 0.035 * s).toFixed(4)})`;
+    });
+
+    grid.querySelectorAll('.c-img').forEach(img => {
+      if (img.classList.contains('gl-dom')) return;
       const box = img.parentElement;
       const b = box.getBoundingClientRect();
       if (!b.width || b.right < r.left - 80 || b.left > r.right + 80) return;
