@@ -169,7 +169,7 @@ function projectSsr(p, all, images, content) {
     if (p[f]) parts.push(`<h2>${label}</h2><p>${esc(p[f])}</p>`);
   }
   const metrics = String(p.metrics || '').split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0]);
-  if (metrics.length) parts.push('<ul>' + metrics.map(([n, l]) => `<li><strong>${esc(n)}</strong> ${esc(l || '')}</li>`).join('') + '</ul>');
+  if (metrics.length) parts.push('<ul>' + metrics.map(([n, l, src]) => `<li><strong>${esc(n)}</strong> ${esc(l || '')}${/^https?:\/\//.test(src || '') ? ` <a href="${esc(src)}" rel="noopener">Source</a>` : ''}</li>`).join('') + '</ul>');
   if (p.quote) parts.push(`<blockquote><p>${esc(p.quote)}</p>${p.quoteBy ? `<cite>${esc(p.quoteBy)}</cite>` : ''}</blockquote>`);
   if (p.caption) parts.push(`<p>${esc(stripTags(p.caption))}</p>`);
   for (const b of p.blocks || []) {

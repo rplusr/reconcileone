@@ -524,6 +524,8 @@ html{scrollbar-gutter:stable}
 .oc-text{font-size:clamp(1rem,1.25vw,1.2rem);line-height:1.35;color:var(--ink);text-wrap:pretty;margin:0;min-height:1.35em}
 .oc-metrics{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-5) var(--space-4)}
 .oc-num{display:block;font-size:var(--fs-title);font-weight:700;line-height:1.08;color:var(--ink)}
+.oc-source{display:inline-block;margin-top:6px;font-size:var(--fs-small);font-style:italic;color:var(--ink-muted);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.oc-source:hover{color:var(--ink)}
 .oc-mlabel{display:block;font-size:var(--fs-small);line-height:1.35;color:var(--ink-muted);margin-top:6px;max-width:32ch}
 .oc-quote{margin:0}
 .oc-quote p{font-size:clamp(1.5rem,2.8vw,2.6rem);font-weight:500;line-height:1.08;color:var(--ink);margin:0;text-wrap:balance;min-height:1.08em;max-width:22ch}
@@ -2182,7 +2184,7 @@ function renderOutcomes(proj) {
     const m = document.createElement('div');
     m.className = 'oc-text oc-metrics-edit';
     m.innerText = proj.metrics || '';
-    editable(m, 'metrics', 'Results, one per line: 40% | lift in enquiries', true);
+    editable(m, 'metrics', 'One per line: 40% | lift in enquiries | https://source-link (optional)', true);
     const lab = document.createElement('span');
     lab.className = 'oc-label';
     lab.textContent = 'Numbers';
@@ -2193,7 +2195,7 @@ function renderOutcomes(proj) {
   } else if (metrics.length) {
     const row = document.createElement('div');
     row.className = 'oc-metrics';
-    metrics.forEach(([value, label]) => {
+    metrics.forEach(([value, label, source]) => {
       const item = document.createElement('div');
       const num = document.createElement('span');
       num.className = 'oc-num';
@@ -2202,6 +2204,15 @@ function renderOutcomes(proj) {
       lab.className = 'oc-mlabel';
       lab.textContent = label || '';
       item.append(num, lab);
+      if (source && safeUrl(source) !== '#') {
+        const src = document.createElement('a');
+        src.className = 'oc-source';
+        src.href = safeUrl(source);
+        src.target = '_blank';
+        src.rel = 'noopener noreferrer';
+        src.textContent = 'Source';
+        item.appendChild(src);
+      }
       row.appendChild(item);
     });
     mhead();
