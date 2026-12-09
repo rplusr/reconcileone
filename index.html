@@ -3,13 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>document.documentElement.classList.add('js');if(location.protocol==='http:'&&!/^(localhost|127\.)/.test(location.hostname))location.replace('https:'+location.href.slice(5))</script>
-<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#F3F3F1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0C0C0B" media="(prefers-color-scheme: dark)">
+<script>document.documentElement.classList.add('js')</script>
 <!--SEO-->
 <title>Dan Elliott — Designer & Creative Director, Perth</title>
 <meta name="description" content="Dan Elliott is a designer and creative director based in Perth, Australia — working with clients across Australia and Asia. Specialising in brand identity, digital design, and creative strategy.">
@@ -38,13 +32,7 @@
 <link rel="preload" href="/fonts/BDOGrotesk-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/BDOGrotesk-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-B30JSYQ217"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
-// Consent Mode v2: analytics cookies off by default in the EEA, UK and Switzerland
-// until accepted; no ad storage anywhere. A stored choice overrides both.
-gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IS','IE','IT','LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','GB','CH']});
-gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
-try{var _c=localStorage.getItem('dae_consent');if(_c==='granted'||_c==='denied')gtag('consent','update',{analytics_storage:_c})}catch(e){}
-gtag('js',new Date());gtag('config','G-B30JSYQ217',{anonymize_ip:true});</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-B30JSYQ217');</script>
 <script defer src="/vendor/anime-3.2.2.min.js"></script>
 <style>
 @font-face{font-family:"BDO Grotesk";src:url("/fonts/BDOGrotesk-Light.woff2") format("woff2");font-weight:300;font-style:normal;font-display:swap}
@@ -56,11 +44,11 @@ gtag('js',new Date());gtag('config','G-B30JSYQ217',{anonymize_ip:true});</script
 
 :root{
   --font:"BDO Grotesk",system-ui,sans-serif;
-  --paper:#F3F3F1;--paper-deep:#E7E7E4;--ink:#0E0E0D;--ink-muted:#706F6B;--line:#D9D9D5;
+  --paper:#F3F3F1;--paper-deep:#E7E7E4;--ink:#0E0E0D;--ink-muted:#8E8D89;--line:#D9D9D5;
   --fs-display:clamp(2rem,5vw,4rem);
   --fs-title:clamp(1.3rem,2vw,1.9rem);
   --fs-heading:clamp(1rem,1.3vw,1.2rem);
-  --fs-body:0.8125rem;--fs-small:0.75rem;--fs-label:0.6875rem;
+  --fs-body:0.8125rem;--fs-small:0.75rem;--fs-label:0.516rem;
   --space-3:16px;--space-4:24px;--space-5:40px;--space-6:64px;--space-7:120px;--space-8:180px;
   --page-margin:20px;
   --grid-col:3;--grid-gap:12px;--row-gap:40px;
@@ -415,7 +403,7 @@ body.is-home #home-intro{display:block}
 
 /* Dark mode */
 [data-theme="dark"]{
-  --paper:#0C0C0B;--paper-deep:#181817;--ink:#F1F1EF;--ink-muted:#8F8E8A;--line:#272726;
+  --paper:#0C0C0B;--paper-deep:#181817;--ink:#F1F1EF;--ink-muted:#74736F;--line:#272726;
 }
 /* Info overlay frosted glass — adapts to light/dark */
 #info-overlay{background:rgba(243,243,241,0.84)}
@@ -562,24 +550,6 @@ html.vt-back::view-transition-new(proj-hero){animation:.2s cubic-bezier(.4,0,.2,
   #proj-metrics{grid-template-columns:1fr}
   .oc-metrics{grid-template-columns:1fr 1fr}
 }
-
-/* ── Legal links ── */
-.legal-link{color:var(--ink-muted);text-decoration:none;margin-left:16px}
-.legal-link:hover{color:var(--ink)}
-#info-legal a{text-decoration:none}
-#info-legal a:hover{color:var(--ink)!important}
-
-/* ── Cookie notice ── */
-#consent{position:fixed;left:var(--page-margin);bottom:var(--page-margin);z-index:95;max-width:340px;padding:14px 16px;background:var(--paper);border:1px solid var(--line);border-radius:10px;font-size:var(--fs-small);line-height:1.45;color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.06);opacity:0;transform:translateY(12px);transition:opacity .5s cubic-bezier(.16,1,.3,1),transform .6s cubic-bezier(.16,1,.3,1)}
-#consent.show{opacity:1;transform:none}
-#consent p{margin:0 0 12px;color:var(--ink-muted)}
-#consent p a{color:var(--ink)}
-.consent-actions{display:flex;gap:8px;justify-content:flex-end}
-.consent-actions button{font:inherit;font-size:var(--fs-small);border-radius:999px;padding:6px 14px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink);transition:background .2s,color .2s,border-color .2s}
-.consent-actions button[data-consent="granted"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.consent-actions button:hover{border-color:var(--ink)}
-body:not(.is-home) #consent{bottom:56px}
-@media (max-width:768px){#consent{right:var(--page-margin);max-width:none}}
 
 /* ── 404 ── */
 #notfound-view{min-height:calc(100dvh - var(--hdr,63px) - 40px);flex-direction:column;justify-content:center;gap:12px;padding-bottom:10vh}
@@ -747,17 +717,12 @@ body:not(.is-home) #consent{bottom:56px}
       <div id="info-contact-row" class="info-anim" style="display:flex;flex-wrap:wrap;gap:var(--space-5)">
         <div style="display:flex;flex-direction:column;gap:8px;min-width:160px">
           <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:0.04em;color:var(--ink-muted)">Contact</span>
-          <a id="info-email" class="hover-ul" onclick="trackLead('info')" style="font-size:var(--fs-small);font-weight:700;color:var(--ink)"></a>
+          <a id="info-email" class="hover-ul" style="font-size:var(--fs-small);font-weight:700;color:var(--ink)"></a>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px">
           <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:0.04em;color:var(--ink-muted)">Elsewhere</span>
           <div id="info-socials" style="display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-start"></div>
         </div>
-      </div>
-      <div id="info-legal" class="info-anim" style="display:flex;gap:16px;font-size:var(--fs-small);padding-bottom:var(--space-4)">
-        <a href="/privacy/" style="color:var(--ink-muted)">Privacy Policy</a>
-        <a href="/terms/" style="color:var(--ink-muted)">Terms &amp; Conditions</a>
-        <a href="#" onclick="openConsent();return false" style="color:var(--ink-muted)">Cookie settings</a>
       </div>
     </div>
   </div>
@@ -1464,9 +1429,6 @@ function render() {
 function renderLoginView() {
   const emailEl = document.getElementById('login-email');
   emailEl.style.display = FIREBASE_API_KEY ? 'block' : 'none';
-  emailEl.required = !!FIREBASE_API_KEY;
-  document.getElementById('login-input').required = true;
-  document.getElementById('login-input').autocomplete = 'current-password';
   const hasPassword = FIREBASE_API_KEY ? true : !!(content.editPassword);
   const heading = document.getElementById('login-heading');
   const confirmWrap = document.getElementById('login-confirm-wrap');
@@ -1574,11 +1536,8 @@ function renderInfoOverlay() {
       wrap.appendChild(labelEl); wrap.appendChild(urlEl); wrap.appendChild(removeBtn);
       socialsEl.appendChild(wrap);
     } else {
-      if (!s.url || safeUrl(s.url) === '#') return;
       const a = document.createElement('a');
       a.href = safeUrl(s.url);
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
       a.textContent = s.label;
       a.className = 'hover-ul';
       a.style.cssText = 'font-size:var(--fs-small);color:var(--ink);text-decoration:none';
@@ -1605,7 +1564,6 @@ function renderInfoOverlay() {
       wrap.style.cssText = 'position:relative;flex-shrink:0';
       const img = document.createElement('img');
       img.alt = (content.name || 'Dan Elliott') + ' — studio image';
-      img.loading = 'lazy';
       img.src = safeImgUrl(url);
       img.style.cssText = 'height:clamp(180px,30vh,360px);width:auto;display:block;object-fit:contain';
       img.draggable = false;
@@ -2364,27 +2322,6 @@ function initFlightCta() {
   fit();
   a._flight = true;
 }
-
-// ─── Cookie consent ───────────────────────────────────────────────────────────
-function openConsent() {
-  const el = document.getElementById('consent');
-  el.hidden = false;
-  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
-}
-function setConsent(choice) {
-  try { localStorage.setItem('dae_consent', choice); } catch (e) {}
-  try { gtag('consent', 'update', { analytics_storage: choice }); } catch (e) {}
-  const el = document.getElementById('consent');
-  el.classList.remove('show');
-  setTimeout(() => { el.hidden = true; }, 400);
-}
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#consent [data-consent]'); if (b) setConsent(b.dataset.consent); });
-(function () {
-  let stored = null;
-  try { stored = localStorage.getItem('dae_consent'); } catch (e) {}
-  if (!stored && location.hash !== '#/login') setTimeout(openConsent, 1400);
-})();
-window.openConsent = openConsent;
 
 // ─── Lead tracking ────────────────────────────────────────────────────────────
 function ctaHref(proj) {
@@ -3330,8 +3267,8 @@ function handleProjNav(e, dir) {
 
 // ─── Info overlay ─────────────────────────────────────────────────────────────
 const _PALETTE = {
-  light:{ paper:'#F3F3F1', paperDeep:'#E7E7E4', ink:'#0E0E0D', inkMuted:'#706F6B', line:'#D9D9D5', hdr:'#F3F3F1' },
-  dark: { paper:'#0C0C0B', paperDeep:'#181817', ink:'#F1F1EF', inkMuted:'#8F8E8A', line:'#272726', hdr:'#0C0C0B' }
+  light:{ paper:'#F3F3F1', paperDeep:'#E7E7E4', ink:'#0E0E0D', inkMuted:'#8E8D89', line:'#D9D9D5', hdr:'#F3F3F1' },
+  dark: { paper:'#0C0C0B', paperDeep:'#181817', ink:'#F1F1EF', inkMuted:'#74736F', line:'#272726', hdr:'#0C0C0B' }
 };
 
 function _lerpHex(a, b, t) {
@@ -3731,7 +3668,6 @@ document.getElementById('login-form').addEventListener('submit', function(e) {
   const errEl = document.getElementById('login-error');
   if (FIREBASE_API_KEY) {
     const email = document.getElementById('login-email').value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !val) { errEl.textContent = 'Enter your email and password.'; errEl.style.display = 'block'; return; }
     const btn = document.getElementById('login-submit-btn');
     btn.disabled = true;
     fbSignIn(email, val)
@@ -3877,12 +3813,8 @@ window.trackLead = trackLead;
 </script>
 <div id="scroll-progress"></div>
 <div id="carousel-active-title"></div>
-<div id="consent" role="dialog" aria-label="Cookie preferences" hidden>
-  <p>This site uses analytics cookies to understand which work people find useful. <a href="/privacy/">Privacy</a></p>
-  <div class="consent-actions"><button type="button" data-consent="denied">Decline</button><button type="button" data-consent="granted">Accept</button></div>
-</div>
 <div id="sticky-bottom">
-  <span><span id="footer-copy"></span><a class="legal-link" href="/privacy/">Privacy</a><a class="legal-link" href="/terms/">Terms</a></span>
+  <span id="footer-copy"></span>
   <span id="clock-el" style="font-variant-numeric:tabular-nums"></span>
 </div>
 </body>
