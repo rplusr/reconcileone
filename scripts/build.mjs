@@ -16,7 +16,7 @@ const SITE = 'https://danielsans.net';
 const DB = 'https://danielsans-2b350-default-rtdb.asia-southeast1.firebasedatabase.app/content.json';
 const WIDTHS = [640, 1280, 2000];
 const MAX_W = 2400;
-const SKIP = new Set(['.git', '.github', '.cache', '_site', 'scripts', 'node_modules', 'firebase.json', 'database.rules.json', '.gitignore']);
+const SKIP = new Set(['.git', '.github', '.cache', '_site', 'scripts', 'node_modules', 'firebase.json', 'database.rules.json', '.gitignore', 'work-list.html']);
 const IMG_RE = /^https?:\/\/\S+\.(jpe?g|png|webp|avif)(\?\S*)?$/i;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -249,8 +249,17 @@ async function main() {
   }
 
   const today = new Date().toISOString().slice(0, 10);
-  const urlsXml = [`${SITE}/`, ...visible.map(p => `${SITE}/work/${p.id}/`)]
-    .map((u, i) => `  <url>\n    <loc>${u}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${i ? '0.8' : '1.0'}</priority>\n  </url>`).join('\n');
+  // Legal pages: fill in the contact email from the CMS
+  const email = content.contactEmail;
+  for (const slug of ['privacy', 'terms']) {
+    const file = path.join(OUT, slug, 'index.html');
+    if (!(await exists(file)) || !email) continue;
+    const html = await fs.readFile(file, 'utf8');
+    await fs.writeFile(file, html.replace(/<!--EMAIL-->[\s\S]*?<!--\/EMAIL-->/g, () => `<a href="mailto:${esc(email)}">${esc(email)}</a>`));
+  }
+
+  const urlsXml = [`${SITE}/`, ...visible.map(p => `${SITE}/work/${p.id}/`), `${SITE}/privacy/`, `${SITE}/terms/`]
+    .map((u, i) => `  <url>\n    <loc>${u}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${i === 0 ? '1.0' : u.includes('/work/') ? '0.8' : '0.3'}</priority>\n  </url>`).join('\n');
   await fs.writeFile(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlsXml}\n</urlset>\n`);
 
   console.log(`stats: ${visible.filter(p => String(p.metrics || '').trim()).map(p => `${p.id} (${String(p.metrics).trim().split('\n').length})`).join(', ') || 'none'}`);
