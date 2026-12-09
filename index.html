@@ -505,6 +505,8 @@ html:has(body:not(.is-home)){scrollbar-gutter:stable}
 @keyframes vt-fade-in{from{opacity:0}}
 /* Returning: keep the shrinking hero (already cropped to the focal point) and only
    swap to the card snapshot as it lands, so two images never overlap. */
+/* Entering from a thumbnail: the hero lands first, the page follows. */
+html.vt-fwd::view-transition-new(root){animation:.7s cubic-bezier(.16,1,.3,1) .72s both vt-in}
 html.vt-back::view-transition-old(proj-hero){animation:.2s cubic-bezier(.4,0,.2,1) .68s both vt-out}
 html.vt-back::view-transition-new(proj-hero){animation:.2s cubic-bezier(.4,0,.2,1) .68s both vt-fade-in}
 ::view-transition-old(root){animation:.22s cubic-bezier(.4,0,1,1) both vt-out}
@@ -1181,6 +1183,7 @@ function transitionTo(update, toHome) {
   transitioning = true;
   _inVT = true;
   document.documentElement.classList.toggle('vt-back', !!(fromId && toHome));
+  document.documentElement.classList.toggle('vt-fwd', !fromId && !!_vtSrc);
   const vt = document.startViewTransition(async () => {
     update();
     if (fromId && currentView === 'home') await nameReturnCard(fromId);
@@ -1188,7 +1191,7 @@ function transitionTo(update, toHome) {
   vt.finished.finally(() => {
     transitioning = false;
     _inVT = false;
-    document.documentElement.classList.remove('vt-back');
+    document.documentElement.classList.remove('vt-back', 'vt-fwd');
     document.querySelectorAll('.vt-src').forEach(el => { el.classList.remove('vt-src'); el.style.viewTransitionName = ''; });
     document.querySelectorAll('.vt-box').forEach(el => { el.classList.remove('vt-box'); el.style.viewTransitionName = ''; });
     [document.getElementById('proj-hero-img'), document.getElementById('proj-hero-vid')].forEach(h => { if (h) h.style.viewTransitionName = ''; });
@@ -1621,6 +1624,8 @@ function renderGrid(projects) {
   const isMobileLayout = window.matchMedia('(max-width:768px)').matches;
   const baseH = isMobileLayout ? 'clamp(220px,42vh,380px)' : 'clamp(340px,62vh,800px)';
   const THUMB_W = 1228 / 2000, TALL_W = 1400 / 2000, SHORT_H = 1460 / 2000;
+  // Row height = tallest card + room for its label, so tall cards' names aren't clipped.
+  grid.style.setProperty('height', `calc(${baseH} + 64px)`, 'important');
 
   projects.forEach((p, i) => {
     const card = document.createElement('div');
@@ -3041,6 +3046,7 @@ function renderProject() {
     });
   }
 
+  const morphIn = !!_vtSrc;
   renderHero(proj);
   renderOutcomes(proj);
 
@@ -3164,22 +3170,36 @@ function renderProject() {
     blocksEl.appendChild(wrap);
   });
 
-  // Staggered entrance for project blocks
-  if (animateCards && !editMode && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const blocks = Array.from(blocksEl.children);
-    anime.set(blocks, { opacity: 0 });
+  // Staged entrance: the hero lands first, then the rest of the page follows.
+  // When the hero is morphing in from the carousel, the page itself is held back
+  // by the view transition (html.vt-fwd) instead.
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rest = [
+    document.getElementById('back-link'),
+    document.getElementById('project-sidebar'),
+    document.getElementById('proj-outcomes'),
+    ...blocksEl.children,
+    document.getElementById('proj-metrics'),
+    document.getElementById('proj-nav')
+  ].filter(el => el && el.offsetParent !== null);
+  if (!editMode && !morphIn && !reducedMotion && (animateCards || _inVT)) {
+    const heroEl = document.getElementById('proj-hero');
+    const heroVisible = heroEl && heroEl.style.display !== 'none';
+    if (heroVisible) anime.set(heroEl, { opacity: 0, translateY: 28 });
+    anime.set(rest, { opacity: 0, translateY: 18 });
     requestAnimationFrame(() => {
+      if (heroVisible) anime({ targets: heroEl, opacity: [0, 1], translateY: [28, 0], duration: 1100, easing: 'cubicBezier(0.16,1,0.3,1)' });
       anime({
-        targets: blocks,
+        targets: rest,
         opacity: [0, 1],
-        translateY: [20, 0],
+        translateY: [18, 0],
         duration: 900,
         easing: 'cubicBezier(0.16,1,0.3,1)',
-        delay: anime.stagger(60)
+        delay: anime.stagger(70, { start: heroVisible ? 420 : 0 })
       });
     });
   } else if (!editMode) {
-    Array.from(blocksEl.children).forEach(el => { el.style.opacity = '1'; });
+    rest.forEach(el => { el.style.opacity = ''; el.style.transform = ''; });
   }
 
   // Fade + unblur on load for project block images
@@ -3679,7 +3699,9 @@ function init() {
   _lastRouteKey = r.view + ':' + r.id;
   currentView = r.view;
   currentProjectId = r.id;
+  animateCards = true;
   render();
+  animateCards = false;
   updateMeta();
   initFlightCta();
   clockTimer = setInterval(updateClock, 1000);
