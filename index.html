@@ -518,9 +518,9 @@ html{scrollbar-gutter:stable}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 
 /* ── Case study ── */
-#proj-hero{margin-bottom:var(--space-6)}
-#proj-hero-img{display:block;width:100%;height:auto;object-fit:cover;background:var(--paper-deep)}
-#proj-outcomes{display:flex;flex-direction:column;gap:var(--space-6);margin-bottom:var(--space-6)}
+#proj-hero{width:100%;margin-bottom:12px}
+#proj-hero-img{display:block;width:100%!important;max-width:none;height:auto!important;object-fit:cover;background:var(--paper-deep)}
+#proj-outcomes{display:flex;flex-direction:column;gap:var(--space-6);margin:var(--space-5) 0}
 #proj-outcomes:empty,#proj-metrics:empty{display:none}
 #proj-metrics{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid var(--ink);display:grid;grid-template-columns:26% minmax(0,1fr);gap:var(--space-4) 12px}
 .oc-mhead{font-size:var(--fs-title);font-weight:700;line-height:1.08;color:var(--ink);margin:0}
