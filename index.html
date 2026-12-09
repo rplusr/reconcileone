@@ -670,8 +670,8 @@ html:has(body:not(.is-home)){scrollbar-gutter:stable}
 <div id="info-overlay" style="display:none;position:fixed;inset:0;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:70;overflow:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch">
   <div style="padding:0 var(--page-margin)">
     <button id="info-close" onclick="toggleInfo()" aria-label="Close profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3L21 21M21 3L3 21"/></svg></button>
-    <div id="info-header-row" style="padding:12px 0">
-      <span id="info-name" style="font-size:var(--fs-small);font-weight:500;letter-spacing:-0.03em;line-height:1"></span>
+    <div id="info-header-row" style="padding:20px 0 0">
+      <span id="info-name" style="display:block;font-size:var(--fs-small);font-weight:600;line-height:18px;color:var(--ink)"></span>
     </div>
     <div style="display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-4) 0">
       <div id="info-bio" data-ed class="info-anim" style="font-size:var(--fs-title);font-weight:700;line-height:1.14;letter-spacing:-0.03em;text-wrap:pretty;width:100%;max-width:44ch"></div>
