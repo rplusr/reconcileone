@@ -95,7 +95,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 body.is-home #page-wrap{display:flex;flex-direction:column;height:calc(100dvh - var(--hdr,63px));overflow:hidden}
 body.is-home #page-wrap>div{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 body.is-home #home-view{flex:1;min-height:0;display:flex!important;flex-direction:column}
-body.is-home #home-view>section#work{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:20px!important;overflow:hidden}
+body.is-home #home-view>section#work{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:20px!important;overflow:visible}
 body.is-home #sticky-bottom{display:none!important}
 #home-carousel-wrap.carousel-mode{
   margin-top:0;
@@ -289,7 +289,7 @@ body[data-edit="true"] .carousel-card{cursor:default}
   #work-intro-row{padding:var(--space-3) 0 var(--space-4)!important}
   /* Carousel: shorter image strip on mobile */
   #home-grid.carousel-mode{
-    gap:8px!important;
+    gap:var(--page-margin)!important;
     height:clamp(240px,46vh,440px)!important
   }
   /* Header stacks on mobile: logo+nav row, then bio below */
@@ -1583,7 +1583,7 @@ function parseAspect(str) {
   return (p[0] && p[1]) ? p[0] / p[1] : 0.75;
 }
 
-let _carouselOffset = 0;
+let _carouselOffset = null;
 function renderGrid(projects) {
   const grid = document.getElementById('home-grid');
   const wrap = document.getElementById('home-carousel-wrap');
@@ -1834,6 +1834,8 @@ function renderGrid(projects) {
     const initPos = () => {
       setW = getSetWidth();
       if (!setW) return;
+      // First visit: start with a card cut by the left edge so the bleed reads clearly.
+      if (_carouselOffset === null) _carouselOffset = (origCards[0] ? origCards[0].offsetWidth * 0.4 : 0);
       pos = setW + ((_carouselOffset % setW) + setW) % setW;
       grid.scrollLeft = Math.round(pos);
       _carouselOffset = pos - setW;
