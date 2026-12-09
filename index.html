@@ -140,7 +140,8 @@ body.is-home #sticky-bottom{display:none!important}
     opacity:0.35
   }
   .carousel-card{transition:opacity 0.35s ease}
-    .carousel-card .c-img{transition:filter .35s ease,opacity .35s ease}
+    .carousel-card .c-img{transition:transform .3s cubic-bezier(.2,.6,.3,1)}
+    .carousel-card.is-hovered .c-img{transform:scale(1.036)}
 }
 
 /* Each card = image box + descriptor below */
@@ -447,20 +448,8 @@ body.is-home #home-intro{display:block}
 .work-item-image.in-viewport{image-rendering:auto}
 
 /* Project page block images — fade + unblur on load */
-.proj-block-img{
-  opacity:0;
-  filter:blur(12px);
-  transform:scale(1.02);
-  transition:
-    opacity 0.7s cubic-bezier(0.19,1,0.22,1),
-    filter  0.7s cubic-bezier(0.19,1,0.22,1),
-    transform 0.7s cubic-bezier(0.19,1,0.22,1)
-}
-.proj-block-img.loaded{
-  opacity:1;
-  filter:blur(0);
-  transform:scale(1)
-}
+.proj-block-img{opacity:0;transition:opacity .6s cubic-bezier(.19,1,.22,1)}
+.proj-block-img.loaded{opacity:1}
 .work-item-image img{
   display:block;
   width:auto;height:100%;
@@ -507,10 +496,11 @@ html{scrollbar-gutter:stable}
 #site-header{view-transition-name:site-header}
 ::view-transition-group(site-header){animation-duration:.3s}
 ::view-transition-image-pair(proj-hero){overflow:hidden}
-::view-transition-new(proj-hero){height:100%;object-fit:cover}
 ::view-transition-group(proj-hero){animation-duration:.8s;animation-timing-function:cubic-bezier(.76,0,.24,1)}
-::view-transition-old(proj-hero),::view-transition-new(proj-hero){animation:none;mix-blend-mode:normal}
-::view-transition-old(proj-hero){display:none}
+::view-transition-old(proj-hero),::view-transition-new(proj-hero){height:100%;object-fit:cover;object-position:var(--vt-pos,50% 50%)}
+::view-transition-old(proj-hero){animation:.5s cubic-bezier(.4,0,.2,1) both vt-out}
+::view-transition-new(proj-hero){animation:.5s cubic-bezier(.4,0,.2,1) both vt-fade-in}
+@keyframes vt-fade-in{from{opacity:0}}
 ::view-transition-old(root){animation:.26s cubic-bezier(.4,0,1,1) both vt-out}
 ::view-transition-new(root){animation:.42s cubic-bezier(.2,0,0,1) .06s both vt-in}
 @keyframes vt-out{to{opacity:0}}
@@ -1151,7 +1141,12 @@ function nameReturnCard(id) {
     const d = Math.abs(r.left + r.width / 2 - vw / 2);
     if (d < bestD) { bestD = d; best = img; }
   });
-  if (best) { best.classList.add('vt-src'); best.style.viewTransitionName = 'proj-hero'; }
+  if (best) {
+    best.classList.add('vt-src');
+    best.parentElement.classList.add('vt-box');
+    best.parentElement.style.viewTransitionName = 'proj-hero';
+    document.documentElement.style.setProperty('--vt-pos', `${best.dataset.fx ?? 50}% ${best.dataset.fy ?? 50}%`);
+  }
 }
 
 // Every route change goes through one view transition: header stays put, pages
@@ -1175,8 +1170,21 @@ function transitionTo(update, toHome) {
     transitioning = false;
     _inVT = false;
     document.querySelectorAll('.vt-src').forEach(el => { el.classList.remove('vt-src'); el.style.viewTransitionName = ''; });
+    document.querySelectorAll('.vt-box').forEach(el => { el.classList.remove('vt-box'); el.style.viewTransitionName = ''; });
     if (hero) hero.style.viewTransitionName = '';
+    upgradeHero();
   });
+}
+
+// The morph reuses the thumbnail's already-loaded file; swap in the sized hero
+// variant only once it has decoded, so there is no flash.
+function upgradeHero() {
+  const hero = document.getElementById('proj-hero-img');
+  const proj = currentView === 'project' && content.projects.find(p => p.id === currentProjectId);
+  if (!hero || !proj || !proj.image || hero.hasAttribute('srcset') || !imgVariant(proj.image)) return;
+  const probe = new Image();
+  setImgSrc(probe, proj.image, '(max-width:768px) 100vw, 75vw');
+  probe.decode().then(() => setImgSrc(hero, proj.image, '(max-width:768px) 100vw, 75vw')).catch(() => {});
 }
 
 function navigate(href, dir) {
@@ -1209,8 +1217,11 @@ function openProject(id, card) {
   if (transitioning || (g && g._dragDist > 6)) return;
   const img = card && card.querySelector('.c-img');
   if (img && img.complete && img.naturalWidth && canViewTransition()) {
+    const box = img.parentElement;
     img.classList.add('vt-src');
-    img.style.viewTransitionName = 'proj-hero';
+    box.classList.add('vt-box');
+    box.style.viewTransitionName = 'proj-hero';
+    document.documentElement.style.setProperty('--vt-pos', `${img.dataset.fx ?? 50}% ${img.dataset.fy ?? 50}%`);
     _vtSrc = img.currentSrc || img.src;
     _vtAspect = img.naturalWidth + ' / ' + img.naturalHeight;
   }
