@@ -112,7 +112,7 @@ body.is-home #sticky-bottom{display:none!important}
   display:flex;
   flex-direction:row;
   align-items:flex-end;
-  gap:12px;
+  gap:var(--page-margin);
   perspective:1400px;
   perspective-origin:50% 50%;
   height:clamp(360px,70vh,900px);
@@ -122,9 +122,7 @@ body.is-home #sticky-bottom{display:none!important}
   -ms-overflow-style:none;
   grid-template-columns:unset;
   grid-auto-rows:unset;
-  padding-bottom:0;
-  padding-left:var(--page-margin);
-  padding-right:var(--page-margin);
+  padding:0;
   scroll-behavior:smooth
 }
 #home-grid.carousel-mode::-webkit-scrollbar{display:none}
@@ -492,7 +490,7 @@ body.is-home #home-intro{display:block}
 .gl-on .c-img.vt-src,.gl-on .c-img.gl-fallback{opacity:1}
 
 /* ── View transitions ── */
-html{scrollbar-gutter:stable}
+html:has(body:not(.is-home)){scrollbar-gutter:stable}
 #site-header{view-transition-name:site-header}
 ::view-transition-group(site-header){animation-duration:.3s}
 ::view-transition-image-pair(proj-hero){overflow:hidden}
@@ -1809,7 +1807,8 @@ function renderGrid(projects) {
     // Measure one "set" width after DOM is laid out
     const getSetWidth = () => {
       let w = 0;
-      origCards.forEach(c => { w += c.offsetWidth + 12; }); // 12 = gap
+      const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+      origCards.forEach(c => { w += c.offsetWidth + gap; });
       return w;
     };
 
