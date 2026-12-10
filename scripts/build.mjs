@@ -163,7 +163,7 @@ function projectSsr(p, all, images, content) {
   const desc = p.descriptor || p.role || 'Brand identity';
   const v = images[p.image];
   const parts = [`<div id="ssr"><nav><a href="/">${esc(content.name || 'Dan Elliott')}</a></nav><article>`,
-    `<h1>${esc(name)}</h1><p>${esc(desc)}</p>`];
+    `<h2>${esc(name)}</h2><p>${esc(desc)}</p>`];
   if (p.image && !/\.(mp4|webm|mov|m4v)(\?|$)/i.test(p.image)) parts.push(`<img src="${esc(variantSrc(v, p.image))}" alt="${esc(`${name} — ${desc}`)}">`);
   for (const [f, label] of [['problem', 'The problem'], ['move', 'The move'], ['result', 'The result']]) {
     if (p[f]) parts.push(`<h2>${label}</h2><p>${esc(p[f])}</p>`);
@@ -183,7 +183,7 @@ function projectSsr(p, all, images, content) {
 }
 
 function homeSsr(all, content) {
-  return `<div id="ssr"><h1>${esc(content.name || 'Dan Elliott')}</h1>
+  return `<div id="ssr"><h2>${esc(content.name || 'Dan Elliott')}</h2>
 <p>${esc(stripTags(content.homeIntro))}</p>
 <h2>Selected work</h2><ul>${all.map(p => `<li><a href="/work/${p.id}/">${esc(p.client || p.title)} — ${esc(p.descriptor || p.role || '')}</a></li>`).join('')}</ul>
 <p>${esc(stripTags(content.bio))}</p>
@@ -242,10 +242,21 @@ async function main() {
   await fs.writeFile(path.join(OUT, 'index.html'), homeHtml);
   await fs.writeFile(path.join(OUT, '404.html'), homeHtml.replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex">'));
 
-  for (const p of visible) {
+  for (const [i, p] of visible.entries()) {
     const dir = path.join(OUT, 'work', p.id);
     await fs.mkdir(dir, { recursive: true });
-    await fs.writeFile(path.join(dir, 'index.html'), inject(template, { seo: projectSeo(p, images, homeName), ssr: projectSsr(p, visible, images, content), data }));
+    const prev = visible[(i - 1 + visible.length) % visible.length], next = visible[(i + 1) % visible.length];
+    const name = p.client || p.title;
+    let html = inject(template, { seo: projectSeo(p, images, homeName), ssr: projectSsr(p, visible, images, content), data });
+    html = html
+      .replace(/<h1 id="site-title">([\s\S]*?)<\/h1>/, (m, inner) => `<div id="site-title">${inner}</div>`)
+      .replace(/<h2 id="proj-title"([^>]*)><\/h2>/, (m, attrs) => `<h1 id="proj-title"${attrs}>${esc(p.title || name)}</h1>`)
+      .replace('<a id="proj-prev" href="/"', () => `<a id="proj-prev" href="/work/${prev.id}/"`)
+      .replace('<a id="proj-next" href="/"', () => `<a id="proj-next" href="/work/${next.id}/"`)
+      .replace('<span id="proj-prev-title"', '<span id="proj-prev-title" data-x').replace(/(<span id="proj-prev-title" data-x[^>]*>)<\/span>/, (m, o) => o.replace(' data-x', '') + esc(prev.title) + '</span>')
+      .replace('<span id="proj-next-title"', '<span id="proj-next-title" data-x').replace(/(<span id="proj-next-title" data-x[^>]*>)<\/span>/, (m, o) => o.replace(' data-x', '') + esc(next.title) + '</span>')
+      .replace('<img id="proj-hero-img" alt="Project image"', () => `<img id="proj-hero-img" alt="${esc(name)} — ${esc(p.descriptor || p.role || 'brand identity')} by ${esc(homeName)}"`);
+    await fs.writeFile(path.join(dir, 'index.html'), html);
   }
 
   const today = new Date().toISOString().slice(0, 10);
