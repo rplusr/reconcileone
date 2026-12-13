@@ -567,6 +567,25 @@ html.vt-back::view-transition-new(proj-hero){animation:.2s cubic-bezier(.4,0,.2,
   .split-cell-2,.split-block.flip .split-cell-2{grid-column:2;grid-row:2;aspect-ratio:1}
 }
 
+/* ── Editor ── */
+.chip-btn{background:rgba(20,20,18,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;border:none;font:inherit;font-size:11px;line-height:1;cursor:pointer;padding:6px 9px;border-radius:999px;white-space:nowrap;transition:background .15s}
+.chip-btn:hover{background:rgba(20,20,18,.95)}
+.chip-danger:hover{background:#B42318}
+.card-edit-bar{position:absolute;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:4px;z-index:5}
+.blk-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-bottom:8px}
+.blk-bar .chip-btn{background:var(--ink);color:var(--paper)}
+.blk-bar .chip-btn:hover{opacity:.85}
+.blk-bar .chip-danger{background:transparent;color:var(--ink-muted);border:1px solid var(--line)}
+.blk-bar .chip-danger:hover{background:#B42318;color:#fff;border-color:#B42318;opacity:1}
+.blk-handle{cursor:grab;font-size:11px;color:var(--ink-muted);padding:6px 8px 6px 0;user-select:none}
+.empty-upload{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:12px!important;padding:10px 16px!important}
+#proj-hero{position:relative}
+.hero-edit{position:absolute;top:12px;left:12px;z-index:3}
+[data-edit="true"] #proj-hero{min-height:120px;background:var(--paper-deep)}
+[data-edit="true"] [data-placeholder]:empty{display:inline-block;min-width:8ch}
+#add-blocks{flex-wrap:wrap;align-items:center}
+#add-blocks .add-label{font-size:var(--fs-small);color:var(--ink-muted);margin-right:4px}
+
 /* ── Headings ── */
 #site-title{margin:0;font:inherit;display:flex}
 .vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -764,9 +783,7 @@ html.vt-back::view-transition-new(proj-hero){animation:.2s cubic-bezier(.4,0,.2,
   <span id="save-status" style="display:none;font-size:11px;padding:0 8px;opacity:0;transition:opacity 0.3s"></span>
   <div id="toolbar-extras" style="display:none;gap:6px;align-items:center">
     <span style="width:1px;height:18px;background:rgba(255,255,255,.25);display:block"></span>
-    <button onclick="addProject()" class="tool-btn">Project</button>
-    <button onclick="changeEditPassword()" class="tool-btn">Password</button>
-    <button onclick="resetContent()" class="tool-btn">Reset</button>
+    <button onclick="addProject()" class="tool-btn">+ New project</button>
     <span style="width:1px;height:18px;background:rgba(255,255,255,.25);display:block"></span>
     <button onclick="logoutEdit()" class="tool-btn" style="opacity:.6">Log out</button>
   </div>
@@ -781,7 +798,6 @@ html.vt-back::view-transition-new(proj-hero){animation:.2s cubic-bezier(.4,0,.2,
 .tool-btn:hover{background:rgba(255,255,255,.12)}
 .ghost-btn{background:transparent;color:var(--ink);border:1px solid var(--line);font:inherit;font-size:var(--fs-small);cursor:pointer;padding:6px 14px;border-radius:2px;align-self:flex-start}
 .ghost-btn:hover{border-color:var(--ink)}
-.chip-btn{background:var(--ink);color:#fff;border:none;font:inherit;font-size:11px;cursor:pointer;padding:4px 8px;border-radius:3px;line-height:1}
 </style>
 
 <!--BUILD_DATA-->
@@ -1813,33 +1829,20 @@ function renderGrid(projects) {
 
       if (entrance) anime.set(card, { opacity: 0 });
     } else {
-      // Reorder arrows top-left / top-right
-      const arrows = document.createElement('div');
-      arrows.style.cssText = 'position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;z-index:5;pointer-events:none';
-      const mkArrow = (label, fn) => {
-        const btn = document.createElement('button');
-        btn.textContent = label;
-        btn.style.cssText = 'pointer-events:auto;background:rgba(20,20,18,0.6);backdrop-filter:blur(6px);border:none;color:#fff;font-size:15px;width:30px;height:30px;border-radius:5px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center';
-        btn.addEventListener('click', e => { e.stopPropagation(); fn(); });
-        return btn;
+      const move = dir => {
+        const idx = content.projects.findIndex(x => x.id === p.id), to = idx + dir;
+        if (to < 0 || to >= content.projects.length) return;
+        content.projects.splice(to, 0, content.projects.splice(idx, 1)[0]);
+        saveContent(); renderHome();
       };
-      arrows.appendChild(mkArrow('←', () => {
-        const idx = content.projects.findIndex(x => x.id === p.id);
-        if (idx > 0) { content.projects.splice(idx - 1, 0, content.projects.splice(idx, 1)[0]); saveContent(); renderHome(); }
-      }));
-      arrows.appendChild(mkArrow('→', () => {
-        const idx = content.projects.findIndex(x => x.id === p.id);
-        if (idx < content.projects.length - 1) { content.projects.splice(idx + 1, 0, content.projects.splice(idx, 1)[0]); saveContent(); renderHome(); }
-      }));
-      card.appendChild(arrows);
 
       // Action chips below arrows
       const chips = document.createElement('div');
-      chips.style.cssText = 'position:absolute;top:46px;left:8px;display:flex;gap:5px;flex-wrap:wrap;z-index:5';
+      chips.className = 'card-edit-bar';
       const imgBtn = makeChip(p.image ? 'Replace' : 'Add image / video', () => triggerUpload('project.'+p.id+'.image'));
       const eyeBtn = makeChip(p.hidden ? 'Show' : 'Hide', () => { p.hidden = !p.hidden; saveContent(); renderHome(); });
-      eyeBtn.style.background = p.hidden ? '#1C6CEB' : 'rgba(30,30,28,0.55)';
-      const delBtn = makeChip('Delete', () => { if (confirm('Delete?')) { content.projects = content.projects.filter(x => x.id !== p.id); saveContent(); renderHome(); } });
+      if (p.hidden) eyeBtn.style.background = '#1C6CEB';
+      const delBtn = makeChip('Delete', () => { if (confirm(`Delete "${p.title || 'this project'}"? This can't be undone.`)) { content.projects = content.projects.filter(x => x.id !== p.id); saveContent(); renderHome(); } });
       const cropBtn = makeChip('Crop', () => {
         const on = !card.classList.contains('cropping');
         document.querySelectorAll('.carousel-card.cropping').forEach(c => { c.classList.remove('cropping'); c.querySelector('.crop-dot')?.remove(); });
@@ -1876,8 +1879,11 @@ function renderGrid(projects) {
         if (p.thumbSize === 'auto') delete p.thumbSize;
         saveContent(); renderHome();
       });
-      chips.appendChild(imgBtn); chips.appendChild(cropBtn); chips.appendChild(sizeBtn); chips.appendChild(eyeBtn); chips.appendChild(delBtn);
-      card.appendChild(chips);
+      const left = makeChip('←', () => move(-1)); left.title = 'Move earlier';
+      const right = makeChip('→', () => move(1)); right.title = 'Move later';
+      [left, right, imgBtn, cropBtn, sizeBtn, eyeBtn, delBtn].forEach(c => chips.appendChild(c));
+      chips.addEventListener('click', e => e.stopPropagation());
+      imgBox.appendChild(chips);
     }
 
     grid.appendChild(card);
@@ -2403,7 +2409,13 @@ function renderHero(proj) {
     vid.style.display = 'none';
     wrap.appendChild(vid);
   }
-  if (!proj.image || editMode) { wrap.style.display = 'none'; vid.pause(); _vtSrc = null; return; }
+  wrap.querySelectorAll('.hero-edit').forEach(n => n.remove());
+  if (editMode) {
+    const chip = makeChip(proj.image ? 'Replace cover image' : '+ Add cover image', () => triggerUpload('project.' + proj.id + '.image'));
+    chip.classList.add('hero-edit');
+    wrap.appendChild(chip);
+  }
+  if (!proj.image) { wrap.style.display = editMode ? '' : 'none'; img.style.display = 'none'; vid.pause(); vid.style.display = 'none'; _vtSrc = null; return; }
   wrap.style.display = '';
   if (isVideoUrl(proj.image)) {
     img.style.display = 'none';
@@ -3039,6 +3051,8 @@ function renderProject() {
   } : null;
   setEditable(document.getElementById('proj-client'), 'client');
   setEditable(document.getElementById('proj-role'), 'role');
+  const ph = { 'proj-title': 'Project title', 'proj-client': 'Client name', 'proj-role': 'e.g. Brand identity', 'proj-caption': 'Short project description', 'proj-credits': 'Credits (optional)' };
+  Object.entries(ph).forEach(([id, text]) => { const el = document.getElementById(id); if (!el) return; if (editMode) el.dataset.placeholder = text; else delete el.dataset.placeholder; });
   // Caption supports paragraph breaks
   const captionEl = document.getElementById('proj-caption');
   captionEl.innerHTML = proj.caption || '';
@@ -3064,85 +3078,7 @@ function renderProject() {
     creditsEl.onblur = null;
   }
 
-  // Reorder strip (edit mode only)
-  const reorderEl = document.getElementById('block-reorder');
-  reorderEl.style.display = editMode ? 'flex' : 'none';
-  reorderEl.style.gap = '8px';
-  reorderEl.innerHTML = '';
-  if (editMode) {
-    let rDragSrc = null;
-    (proj.blocks || []).forEach((b, bi) => {
-      const thumb = document.createElement('div');
-      thumb.className = 'reorder-thumb';
-      thumb.draggable = true;
-      thumb.dataset.bid = b.id;
-
-      // Thumbnail preview
-      if (b.type === 'image' && b.src) {
-        const img = document.createElement('img');
-        img.className = 'reorder-thumb-img';
-        img.src = safeImgUrl(b.src);
-        img.draggable = false;
-        thumb.appendChild(img);
-      } else if (b.type === 'video' && b.src) {
-        const vid = document.createElement('video');
-        vid.className = 'reorder-thumb-img';
-        vid.src = safeImgUrl(b.src);
-        vid.muted = true; vid.preload = 'metadata';
-        vid.style.cssText = 'width:80px;height:60px;object-fit:cover;border-radius:3px;background:var(--paper-deep);display:block;pointer-events:none';
-        thumb.appendChild(vid);
-      } else {
-        const placeholder = document.createElement('div');
-        placeholder.className = 'reorder-thumb-img';
-        placeholder.style.cssText = 'display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--ink-muted);border:1px solid var(--line);border-radius:3px';
-        placeholder.textContent = b.type === 'text' ? 'T' : b.type;
-        thumb.appendChild(placeholder);
-      }
-
-      const label = document.createElement('span');
-      label.className = 'reorder-thumb-label';
-      label.textContent = (bi + 1) + ' · ' + b.span + '/12';
-      thumb.appendChild(label);
-
-      // Drag reorder
-      thumb.addEventListener('dragstart', e => {
-        rDragSrc = thumb;
-        e.dataTransfer.effectAllowed = 'move';
-        setTimeout(() => thumb.classList.add('dragging'), 0);
-      });
-      thumb.addEventListener('dragend', () => {
-        thumb.classList.remove('dragging');
-        reorderEl.querySelectorAll('.reorder-thumb').forEach(t => t.classList.remove('drag-over'));
-        rDragSrc = null;
-      });
-      thumb.addEventListener('dragover', e => { e.preventDefault(); if (thumb !== rDragSrc) thumb.classList.add('drag-over'); });
-      thumb.addEventListener('dragleave', () => thumb.classList.remove('drag-over'));
-      thumb.addEventListener('drop', e => {
-        e.preventDefault();
-        thumb.classList.remove('drag-over');
-        if (!rDragSrc || rDragSrc === thumb) return;
-        const fi = proj.blocks.findIndex(x => x.id === rDragSrc.dataset.bid);
-        const ti = proj.blocks.findIndex(x => x.id === thumb.dataset.bid);
-        if (fi < 0 || ti < 0) return;
-        proj.blocks.splice(ti, 0, proj.blocks.splice(fi, 1)[0]);
-        saveContent();
-        renderProject();
-      });
-
-      // Click to delete
-      const del = document.createElement('button');
-      del.textContent = '×';
-      del.title = 'Remove block';
-      del.style.cssText = 'position:absolute;top:2px;right:2px;background:rgba(30,30,28,0.7);color:#fff;border:none;border-radius:2px;width:16px;height:16px;font-size:10px;cursor:pointer;line-height:1;padding:0;display:none';
-      thumb.style.position = 'relative';
-      thumb.appendChild(del);
-      thumb.addEventListener('mouseenter', () => del.style.display = 'block');
-      thumb.addEventListener('mouseleave', () => del.style.display = 'none');
-      del.addEventListener('click', e => { e.stopPropagation(); if (confirm('Remove this block?')) { proj.blocks = proj.blocks.filter(x => x.id !== b.id); saveContent(); renderProject(); } });
-
-      reorderEl.appendChild(thumb);
-    });
-  }
+  document.getElementById('block-reorder').style.display = 'none';
 
   const morphIn = !!_vtSrc;
   renderHero(proj);
@@ -3259,19 +3195,6 @@ function renderProject() {
         vid.play().catch(err => console.warn('Video autoplay blocked:', err));
       }
     } else if (b.type === 'text') {
-      if (editMode) {
-        const fmt = document.createElement('div');
-        fmt.style.cssText = 'display:flex;gap:4px;margin-bottom:4px';
-        ['bold','italic','underline','insertUnorderedList','justifyLeft'].forEach((cmd, ci) => {
-          const labels = ['B','I','U','•','≡'];
-          const btn = document.createElement('button');
-          btn.textContent = labels[ci];
-          btn.style.cssText = 'background:var(--ink);color:#fff;border:none;font-family:inherit;font-size:11px;cursor:pointer;padding:3px 7px;border-radius:3px';
-          btn.addEventListener('mousedown', e => { e.preventDefault(); document.execCommand(cmd, false, null); });
-          fmt.appendChild(btn);
-        });
-        wrap.appendChild(fmt);
-      }
       const textEl = document.createElement('div');
       textEl.innerHTML = b.text || '';
       textEl.style.cssText = 'font-size:clamp(1rem,1.4vw,1.375rem);line-height:1.5;color:var(--ink);max-width:64ch;padding:12px 0';
@@ -3283,24 +3206,45 @@ function renderProject() {
     }
 
     if (editMode) {
-      const ctrl = document.createElement('div');
-      ctrl.style.cssText = 'position:absolute;top:8px;left:8px;display:flex;gap:6px;align-items:center';
+      const bar = document.createElement('div');
+      bar.className = 'blk-bar';
       const handle = document.createElement('span');
-      handle.textContent = '⠿';
+      handle.className = 'blk-handle';
+      handle.textContent = '⠿ Move';
       handle.title = 'Drag to reorder';
-      handle.style.cssText = 'cursor:grab;color:#fff;background:rgba(30,30,28,0.55);border-radius:3px;padding:3px 6px;font-size:12px;line-height:1;user-select:none';
-      ctrl.appendChild(handle);
-      const spans = [4,6,8,12];
-      const widthBtn = makeChip(b.span+'/12', () => {
-        b.span = spans[(spans.indexOf(b.span)+1)%spans.length];
-        saveContent(); renderProject();
+      bar.appendChild(handle);
+      const upload = () => triggerUpload('block.' + proj.id + '.' + b.id + '.src');
+      if (b.type !== 'split') {
+        const spans = [12, 8, 6, 4], names = { 12: 'Full width', 8: '⅔ width', 6: '½ width', 4: '⅓ width' };
+        bar.appendChild(makeChip(names[b.span] || 'Full width', () => {
+          b.span = spans[(spans.indexOf(b.span) + 1) % spans.length];
+          saveContent(); renderProject();
+        }));
+      }
+      if (b.type === 'image') bar.appendChild(makeChip(b.src ? 'Replace image' : 'Upload image', upload));
+      if (b.type === 'video') bar.appendChild(makeChip(b.src ? 'Replace video' : 'Upload video', upload));
+      if (b.type === 'split') bar.appendChild(makeChip(b.flip ? 'Big tile: right' : 'Big tile: left', () => { b.flip = !b.flip; saveContent(); renderProject(); }));
+      if (b.type === 'text') {
+        [['B', 'bold'], ['I', 'italic'], ['U', 'underline'], ['• List', 'insertUnorderedList']].forEach(([label, cmd]) => {
+          const f = makeChip(label, () => {});
+          f.addEventListener('mousedown', e => { e.preventDefault(); document.execCommand(cmd, false, null); });
+          bar.appendChild(f);
+        });
+      }
+      const del = makeChip('Delete', () => {
+        if (!confirm('Delete this block? This can\'t be undone.')) return;
+        proj.blocks = proj.blocks.filter(x => x.id !== b.id); saveContent(); renderProject();
       });
-      ctrl.appendChild(widthBtn);
-      if (b.type === 'image') ctrl.appendChild(makeChip('Image', () => triggerUpload('block.'+proj.id+'.'+b.id+'.src')));
-      if (b.type === 'split') ctrl.appendChild(makeChip(b.flip ? 'Large right' : 'Large left', () => { b.flip = !b.flip; saveContent(); renderProject(); }));
-      if (b.type === 'video') ctrl.appendChild(makeChip('Video', () => triggerUpload('block.'+proj.id+'.'+b.id+'.src')));
-      ctrl.appendChild(makeChip('×', () => { proj.blocks = proj.blocks.filter(x => x.id !== b.id); saveContent(); renderProject(); }));
-      wrap.appendChild(ctrl);
+      del.classList.add('chip-danger');
+      bar.appendChild(del);
+      wrap.prepend(bar);
+      // Empty media blocks get an obvious upload target
+      if ((b.type === 'image' || b.type === 'video') && !b.src) {
+        const host = wrap.querySelector('div[style*="aspect-ratio"]') || wrap.querySelector('video');
+        const btn = makeChip(b.type === 'image' ? '+ Upload image' : '+ Upload video', upload);
+        btn.classList.add('empty-upload');
+        (host && host.tagName !== 'VIDEO' ? host : wrap).appendChild(btn);
+      }
     }
     blocksEl.appendChild(wrap);
   });
@@ -3333,8 +3277,10 @@ function renderProject() {
         delay: anime.stagger(70, { start: heroVisible ? 420 : 0 })
       });
     });
-  } else if (!editMode) {
-    rest.forEach(el => { el.style.opacity = ''; el.style.transform = ''; });
+  } else {
+    // Clear any half-finished entrance (e.g. Edit pressed mid-animation)
+    const heroEl = document.getElementById('proj-hero');
+    [heroEl, ...rest].forEach(el => { if (!el) return; anime.remove(el); el.style.opacity = ''; el.style.transform = ''; });
   }
 
   // Fade + unblur on load for project block images
@@ -3352,11 +3298,11 @@ function renderProject() {
 
   // Add blocks
   const addBlocksEl = document.getElementById('add-blocks');
-  if (editMode && !addBlocksEl.children.length) addBlocksEl.innerHTML = ['Image', 'Video', 'Text', 'Split'].map(t => `<button class="ghost-btn">${t} block</button>`).join('');
+  if (editMode && !addBlocksEl.children.length) addBlocksEl.innerHTML = '<span class="add-label">Add block</span>' + [['image', 'Image'], ['split', 'Split (1 big + 2)'], ['video', 'Video'], ['text', 'Text']].map(([t, l]) => `<button class="ghost-btn" data-type="${t}">+ ${l}</button>`).join('');
   addBlocksEl.style.display = editMode ? 'flex' : 'none';
   addBlocksEl.querySelectorAll('button').forEach(btn => {
     btn.onclick = null;
-    btn.onclick = () => addBlock(btn.textContent.replace(' block','').toLowerCase(), proj.id);
+    btn.onclick = () => addBlock(btn.dataset.type, proj.id);
   });
 
   // Prev / Next
