@@ -174,6 +174,7 @@ function projectSsr(p, all, images, content) {
   if (p.caption) parts.push(`<p>${esc(stripTags(p.caption))}</p>`);
   for (const b of p.blocks || []) {
     if (b.type === 'text' && b.text) parts.push(`<p>${esc(stripTags(b.text))}</p>`);
+    if (b.type === 'split') for (const it of b.items || []) if (it && it.src && IMG_RE.test(it.src)) parts.push(`<img src="${esc(variantSrc(images[it.src], it.src))}" alt="${esc(name)} project image" loading="lazy">`);
     if (b.type === 'image' && b.src && !String(b.src).startsWith('data:')) parts.push(`<img src="${esc(variantSrc(images[b.src], b.src))}" alt="${esc(name)} project image" loading="lazy">`);
   }
   parts.push(`<p><a href="mailto:${esc(content.contactEmail || 'contact@danielsans.net')}">Start a project</a></p>`);

@@ -551,6 +551,22 @@ html.vt-back::view-transition-new(proj-hero){animation:.2s cubic-bezier(.4,0,.2,
   .oc-metrics{grid-template-columns:1fr 1fr}
 }
 
+/* ── Split block: half + half-split ── */
+.split-block{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;width:100%}
+.split-cell{position:relative;overflow:hidden;background:var(--paper-deep);min-height:0}
+.split-cell-0{grid-row:1 / span 2;grid-column:1}
+.split-cell-1{grid-row:1;grid-column:2}
+.split-cell-2{grid-row:2;grid-column:2}
+.split-block.flip .split-cell-0{grid-column:2}
+.split-block.flip .split-cell-1,.split-block.flip .split-cell-2{grid-column:1}
+.split-cell img,.split-cell video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:768px){
+  .split-block{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;aspect-ratio:auto!important}
+  .split-cell-0,.split-block.flip .split-cell-0{grid-column:1 / -1;grid-row:1;aspect-ratio:4/5}
+  .split-cell-1,.split-block.flip .split-cell-1{grid-column:1;grid-row:2;aspect-ratio:1}
+  .split-cell-2,.split-block.flip .split-cell-2{grid-column:2;grid-row:2;aspect-ratio:1}
+}
+
 /* ── Headings ── */
 #site-title{margin:0;font:inherit;display:flex}
 .vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -3165,7 +3181,43 @@ function renderProject() {
         renderProject();
       });
     }
-    if (b.type === 'image') {
+    if (b.type === 'split') {
+      // Half + half-split: one large tile, two stacked tiles beside it
+      const items = (b.items || []).concat([{}, {}, {}]).slice(0, 3);
+      const grid = document.createElement('div');
+      grid.className = 'split-block' + (b.flip ? ' flip' : '');
+      const [aw, ah] = String(b.aspect || '4/5').split('/').map(Number);
+      grid.style.aspectRatio = `${2 * (aw || 4)} / ${ah || 5}`;
+      items.forEach((it, k) => {
+        const cell = document.createElement('div');
+        cell.className = 'split-cell split-cell-' + k;
+        if (it && it.src) {
+          let media;
+          if (isVideoUrl(it.src)) {
+            media = document.createElement('video');
+            ['muted', 'loop', 'playsinline', 'autoplay'].forEach(a => media.setAttribute(a, ''));
+            media.muted = true;
+            media.src = safeImgUrl(it.src);
+            media.setAttribute('aria-label', (proj.client || proj.title || '') + ' — project video');
+          } else {
+            media = document.createElement('img');
+            setImgSrc(media, it.src, '(max-width:768px) 100vw, ' + (k === 0 ? 38 : 38) + 'vw');
+            media.loading = 'lazy';
+            media.decoding = 'async';
+            media.alt = (proj.client || proj.title || '') + ' — project image';
+            media.className = 'proj-block-img';
+          }
+          cell.appendChild(media);
+        }
+        if (editMode) {
+          const chip = makeChip(it && it.src ? 'Replace' : 'Add', () => triggerUpload('split.' + proj.id + '.' + b.id + '.' + k));
+          chip.style.cssText += ';position:absolute;bottom:8px;left:8px;z-index:3';
+          cell.appendChild(chip);
+        }
+        grid.appendChild(cell);
+      });
+      wrap.appendChild(grid);
+    } else if (b.type === 'image') {
       const imgWrap = document.createElement('div');
       imgWrap.style.cssText = `width:100%;max-width:100%;aspect-ratio:${b.aspect||'4/5'};background-color:var(--paper-deep);position:relative;overflow:hidden`;
       if (b.src) {
@@ -3245,6 +3297,7 @@ function renderProject() {
       });
       ctrl.appendChild(widthBtn);
       if (b.type === 'image') ctrl.appendChild(makeChip('Image', () => triggerUpload('block.'+proj.id+'.'+b.id+'.src')));
+      if (b.type === 'split') ctrl.appendChild(makeChip(b.flip ? 'Large right' : 'Large left', () => { b.flip = !b.flip; saveContent(); renderProject(); }));
       if (b.type === 'video') ctrl.appendChild(makeChip('Video', () => triggerUpload('block.'+proj.id+'.'+b.id+'.src')));
       ctrl.appendChild(makeChip('×', () => { proj.blocks = proj.blocks.filter(x => x.id !== b.id); saveContent(); renderProject(); }));
       wrap.appendChild(ctrl);
@@ -3299,7 +3352,7 @@ function renderProject() {
 
   // Add blocks
   const addBlocksEl = document.getElementById('add-blocks');
-  if (editMode && !addBlocksEl.children.length) addBlocksEl.innerHTML = ['Image', 'Video', 'Text'].map(t => `<button class="ghost-btn">${t} block</button>`).join('');
+  if (editMode && !addBlocksEl.children.length) addBlocksEl.innerHTML = ['Image', 'Video', 'Text', 'Split'].map(t => `<button class="ghost-btn">${t} block</button>`).join('');
   addBlocksEl.style.display = editMode ? 'flex' : 'none';
   addBlocksEl.querySelectorAll('button').forEach(btn => {
     btn.onclick = null;
@@ -3542,6 +3595,10 @@ function updatePath(path, value) {
   if (parts[0] === 'project') {
     const p = content.projects.find(x => x.id === parts[1]);
     if (p) p[parts[2]] = value;
+  } else if (parts[0] === 'split') {
+    const p = content.projects.find(x => x.id === parts[1]);
+    const b = p && p.blocks.find(x => x.id === parts[2]);
+    if (b) { b.items = b.items || [{}, {}, {}]; b.items[+parts[3]] = { ...(b.items[+parts[3]] || {}), src: value }; }
   } else if (parts[0] === 'block') {
     const p = content.projects.find(x => x.id === parts[1]);
     const b = p && p.blocks.find(x => x.id === parts[2]);
@@ -3604,6 +3661,7 @@ function addBlock(type, projId) {
   const id = 'b' + Date.now();
   if (type === 'text') proj.blocks.push({id,type:'text',text:'New text block.',span:8});
   else if (type === 'video') proj.blocks.push({id,type:'video',src:null,span:12,aspect:'16/9'});
+  else if (type === 'split') proj.blocks.push({id,type:'split',span:12,flip:false,items:[{src:null},{src:null},{src:null}]});
   else proj.blocks.push({id,type:'image',src:null,span:6,aspect:'4/5'});
   saveContent();
   renderProject();
@@ -3646,6 +3704,10 @@ function setAspectOnPath(path, ratio) {
   } else if (parts[0] === 'project' && parts[2] === 'image') {
     const proj = content.projects.find(x => x.id === parts[1]);
     if (proj) proj.aspect = ratio;
+  } else if (parts[0] === 'split' && parts[3] === '0') {
+    const proj = content.projects.find(x => x.id === parts[1]);
+    const blk = proj && proj.blocks.find(x => x.id === parts[2]);
+    if (blk) blk.aspect = ratio;
   }
 }
 
