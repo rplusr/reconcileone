@@ -537,6 +537,29 @@ html.vt-back::view-transition-new(proj-hero){animation:.2s cubic-bezier(.4,0,.2,
 .oc-quote cite{display:block;font-style:normal;font-size:var(--fs-small);color:var(--ink-muted);margin-top:16px;min-height:1.2em}
 [data-placeholder]:empty::before{content:attr(data-placeholder);color:var(--ink-muted);opacity:.7}
 #cal-btn:hover{color:var(--ink)!important}
+#cal-picker{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+#cal-picker .cp-scrim{position:absolute;inset:0;background:color-mix(in srgb,var(--paper) 72%,transparent);backdrop-filter:blur(18px) saturate(1.1);-webkit-backdrop-filter:blur(18px) saturate(1.1);opacity:0;transition:opacity .35s ease}
+#cal-picker .cp-card{position:relative;width:min(460px,100%);background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:28px 28px 22px;box-shadow:0 30px 80px rgba(0,0,0,.10);opacity:0;transform:translateY(14px);transition:opacity .35s ease,transform .5s cubic-bezier(.16,1,.3,1)}
+#cal-picker.open .cp-scrim,#cal-picker.open .cp-card{opacity:1;transform:none}
+.cp-close{position:absolute;top:14px;right:14px;width:32px;height:32px;border:none;background:none;color:var(--ink-muted);font-size:22px;line-height:1;cursor:pointer;border-radius:999px;transition:color .2s,background .2s}
+.cp-close:hover{color:var(--ink);background:var(--paper-deep)}
+.cp-eyebrow{margin:0 0 14px;font-size:var(--fs-small);color:var(--ink-muted)}
+.cp-title{margin:0 0 8px;font-size:clamp(28px,4vw,36px);font-weight:500;letter-spacing:-0.035em;line-height:1;color:var(--ink)}
+.cp-sub{margin:0 0 22px;font-size:var(--fs-small);line-height:1.5;color:var(--ink-muted);max-width:36ch}
+.cp-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.cp-list li{border-bottom:1px solid var(--line)}
+.cp-row{width:100%;display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:12px;padding:16px 4px;background:none;border:none;font:inherit;text-align:left;color:var(--ink);cursor:pointer;transition:padding .3s cubic-bezier(.16,1,.3,1)}
+.cp-row:hover,.cp-row:focus-visible{padding-left:10px;outline:none}
+.cp-time{font-size:var(--fs-small);color:var(--ink-muted)}
+.cp-meta{display:flex;flex-direction:column;gap:3px;min-width:0}
+.cp-meta strong{font-weight:500;font-size:15px;letter-spacing:-0.01em}
+.cp-meta span{font-size:var(--fs-small);color:var(--ink-muted);line-height:1.4}
+.cp-arrow{color:var(--ink-muted);transition:transform .3s cubic-bezier(.16,1,.3,1),color .2s}
+.cp-row:hover .cp-arrow,.cp-row:focus-visible .cp-arrow{transform:translateX(4px);color:var(--ink)}
+.cp-alt{display:inline-block;margin-top:18px;font-size:var(--fs-small);color:var(--ink-muted);text-decoration:none;transition:color .2s}
+.cp-alt:hover{color:var(--ink)}
+@media (max-width:480px){#cal-picker{align-items:flex-end;padding:8px}#cal-picker .cp-card{padding:24px 20px 18px}.cp-row{grid-template-columns:52px 1fr auto}}
+
 .cal-short{display:none}
 @media (max-width:480px){.cal-long{display:none}.cal-short{display:inline}#site-header nav .nav-btn{padding-left:7px!important;padding-right:7px!important}}
 #cta-btn{color:var(--ink)!important;text-decoration:none;white-space:nowrap;position:relative;--scribble:#7700FF}
@@ -2439,18 +2462,94 @@ function loadCal() {
     }
   });
 }
+const CAL_EVENTS = [
+  { slug: '15min', time: '15 min', label: 'Quick intro', desc: 'A first hello to see if we’re a fit.' },
+  { slug: '30min', time: '30 min', label: 'Project chat', desc: 'Talk through your brief, timing and budget.' },
+  { slug: '1-hour-meeting', time: '1 hour', label: 'Deep dive', desc: 'Workshop-style session on a specific challenge.' }
+];
+
+// Restyle cal.com's modal chrome (backdrop, close button, loader) to match the site.
+function styleCalModal() {
+  const box = document.querySelector('cal-modal-box');
+  if (!box || !box.shadowRoot || box.shadowRoot.getElementById('dae-cal-style')) return !!box;
+  const cs = getComputedStyle(document.documentElement);
+  const v = n => cs.getPropertyValue(n).trim();
+  const st = document.createElement('style');
+  st.id = 'dae-cal-style';
+  st.textContent = `
+    .my-backdrop{background:color-mix(in srgb, ${v('--paper')} 72%, transparent)!important;backdrop-filter:blur(18px) saturate(1.1);-webkit-backdrop-filter:blur(18px) saturate(1.1)}
+    .close{color:${v('--ink')}!important;opacity:.7;transition:opacity .2s}
+    .close:hover{opacity:1}
+    .close svg, .close path{stroke:${v('--ink')}!important;fill:${v('--ink')}!important}
+    .modal-box .bg-default{background:${v('--paper')}!important;border-color:${v('--line')}!important}
+    .modal-box .bg-emphasis,.modal-box .bg-cal-muted{background:${v('--paper-deep')}!important}
+  `;
+  box.shadowRoot.appendChild(st);
+  return true;
+}
+
+function openCalEvent(slug) {
+  const link = CAL_LINK + '/' + slug;
+  closeCalPicker();
+  loadCal();
+  Cal('modal', { calLink: link, config: { layout: 'month_view' } });
+  let tries = 0;
+  const iv = setInterval(() => { if (styleCalModal() || ++tries > 40) clearInterval(iv); }, 50);
+  setTimeout(() => { if (!document.querySelector('cal-modal-box')) window.open('https://cal.com/' + link, '_blank', 'noopener'); }, 4000);
+  try { trackLead('cal-' + slug); } catch (_) {}
+}
+
+function closeCalPicker() {
+  const el = document.getElementById('cal-picker');
+  if (!el) return;
+  el.classList.remove('open');
+  document.removeEventListener('keydown', el._esc);
+  setTimeout(() => el.remove(), 350);
+}
+
 function openCal(e) {
   try {
     if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) return true;
     loadCal();
-    Cal('modal', { calLink: CAL_LINK, config: { layout: 'month_view' } });
-    // If the embed is blocked (ad blocker, offline), open cal.com in a new tab.
-    setTimeout(() => { if (!document.querySelector('cal-modal-box')) window.open('https://cal.com/' + CAL_LINK, '_blank', 'noopener'); }, 4000);
-    try { trackLead('cal'); } catch (_) {}
+    if (document.getElementById('cal-picker')) return false;
+    const el = document.createElement('div');
+    el.id = 'cal-picker';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-labelledby', 'cal-picker-title');
+    el.innerHTML = `<div class="cp-scrim"></div><div class="cp-card">
+      <button type="button" class="cp-close" aria-label="Close">×</button>
+      <p class="cp-eyebrow">Book a call</p>
+      <h2 id="cp-title" class="cp-title">Let’s talk.</h2>
+      <p class="cp-sub">Pick a time that suits. Calls are on Google Meet, and times show in your local timezone.</p>
+      <ul class="cp-list"></ul>
+      <a class="cp-alt" href="mailto:contact@danielsans.net">Prefer email? contact@danielsans.net</a>
+    </div>`;
+    el.querySelector('.cp-title').id = 'cal-picker-title';
+    const list = el.querySelector('.cp-list');
+    CAL_EVENTS.forEach(ev => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cp-row';
+      b.innerHTML = `<span class="cp-time"></span><span class="cp-meta"><strong></strong><span></span></span><span class="cp-arrow" aria-hidden="true">→</span>`;
+      b.querySelector('.cp-time').textContent = ev.time;
+      b.querySelector('strong').textContent = ev.label;
+      b.querySelector('.cp-meta span').textContent = ev.desc;
+      b.onclick = () => openCalEvent(ev.slug);
+      li.appendChild(b);
+      list.appendChild(li);
+    });
+    el.querySelector('.cp-scrim').onclick = closeCalPicker;
+    el.querySelector('.cp-close').onclick = closeCalPicker;
+    el._esc = ev => { if (ev.key === 'Escape') closeCalPicker(); };
+    document.addEventListener('keydown', el._esc);
+    document.body.appendChild(el);
+    requestAnimationFrame(() => { el.classList.add('open'); el.querySelector('.cp-row').focus({ preventScroll: true }); });
     return false;
   } catch (_) { return true; }
 }
-window.openCal = openCal; window.loadCal = loadCal;
+window.openCal = openCal; window.loadCal = loadCal; window.openCalEvent = openCalEvent;
 
 function trackLead(placement) {
   try {
