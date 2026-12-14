@@ -642,7 +642,7 @@ html.vt-back::view-transition-new(proj-hero){animation:.2s cubic-bezier(.4,0,.2,
       <button id="info-btn" onclick="toggleInfo()" class="nav-btn" style="background:none;border:none;color:var(--ink);padding:5px 10px;border-radius:6px;font:inherit;font-size:var(--fs-small);line-height:1;transition:background 0.16s ease">
         <span id="info-label">Info</span>
       </button>
-      <a id="cal-btn" class="nav-btn" href="https://cal.com/dan-elliott-oxtv6v" target="_blank" rel="noopener" onclick="return openCal(event)" onmouseenter="loadCal()" onfocus="loadCal()" style="color:var(--ink-muted);text-decoration:none;padding:5px 10px;border-radius:6px;line-height:1;white-space:nowrap;transition:background 0.16s ease,color 0.16s ease"><span class="cal-long">Book a call</span><span class="cal-short">Call</span></a>
+      <a id="cal-btn" class="nav-btn" href="https://cal.com/danielsans" target="_blank" rel="noopener" onclick="return openCal(event)" onmouseenter="loadCal()" onfocus="loadCal()" style="color:var(--ink-muted);text-decoration:none;padding:5px 10px;border-radius:6px;line-height:1;white-space:nowrap;transition:background 0.16s ease,color 0.16s ease"><span class="cal-long">Book a call</span><span class="cal-short">Call</span></a>
       <a id="cta-btn" class="nav-btn" href="mailto:contact@danielsans.net" onclick="trackLead('header')"><span>Start a project</span><svg class="scribble" aria-hidden="true"><path class="flight"/><g class="plane"><path d="M5 10.4C11 11.6 24 12 30.5 11.1 33.2 10.6 34.4 9.2 34 7.9 33.5 6.7 30.5 6.4 26.5 6.5L14.5 7.1 8 3.4H5.6L6.4 7.6 5 10.4Z"/><path d="M20.5 6.9C21.4 4.6 24.4 4.3 26 6.5"/><path d="M14.8 10.9C18 13.4 24.5 13.4 27.6 10.6"/><path d="M3.8 8.4H10.5"/><path d="M24.3 12.2 25 14.8"/><circle cx="25.4" cy="15.9" r="1.1"/><path class="prop" d="M35 3.6V13.6"/></g></svg></a>
       <button id="dark-toggle" onclick="toggleDarkMode()" title="Toggle dark mode">
         <span id="dark-icon" style="display:flex;align-items:center"></span>
@@ -2417,7 +2417,7 @@ function ctaHref(proj) {
 // ─── cal.com booking pop-up ────────────────────────────────────────────────
 // Loads cal.com's embed only on first hover/click, then opens the booking
 // calendar in an overlay. Falls back to the normal link if anything fails.
-const CAL_LINK = 'dan-elliott-oxtv6v';
+const CAL_LINK = 'danielsans';
 function loadCal() {
   if (window.Cal) return;
   (function (C, A, L) { const p = (a, ar) => a.q.push(ar); const d = C.document; C.Cal = C.Cal || function () { const cal = C.Cal; const ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement('script')).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const ns = ar[1]; api.q = api.q || []; if (typeof ns === 'string') { cal.ns[ns] = cal.ns[ns] || api; p(cal.ns[ns], ar); p(cal, ['initNamespace', ns]); } else p(cal, ar); return; } p(cal, ar); }; })(window, 'https://app.cal.com/embed/embed.js', 'init');
