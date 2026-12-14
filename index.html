@@ -339,8 +339,6 @@ body.is-home #home-intro{display:block}
 
 /* Nav hover */
 .nav-btn{padding:5px 10px;border-radius:6px;font:inherit;font-size:var(--fs-small);line-height:1;transition:background 0.16s ease,color 0.16s ease}
-.nav-btn:hover{background:rgba(26,26,24,.07)}
-[data-theme="dark"] .nav-btn:hover{background:rgba(240,239,233,.08)}
 .work-nav-btn:hover{color:var(--ink)!important}
 #site-header{align-items:start!important}
 #header-name,#home-intro,#site-header .nav-btn,#dark-toggle{font-size:var(--fs-small)!important;line-height:18px!important}
@@ -408,7 +406,6 @@ body.is-home #home-intro{display:block}
 /* Info overlay frosted glass — adapts to light/dark */
 #info-overlay{background:rgba(243,243,241,0.84)}
 [data-theme="dark"] #info-overlay{background:rgba(12,12,11,0.84)}
-[data-theme="dark"] .nav-btn:hover{background:rgba(240,239,233,.08)}
 [data-theme="dark"] [data-edit="true"] [data-ed]:hover{outline-color:#4a4a45}
 
 /* Dark mode toggle */
@@ -537,12 +534,14 @@ html.vt-back::view-transition-new(proj-hero){animation:.2s cubic-bezier(.4,0,.2,
 .oc-quote cite{display:block;font-style:normal;font-size:var(--fs-small);color:var(--ink-muted);margin-top:16px;min-height:1.2em}
 [data-placeholder]:empty::before{content:attr(data-placeholder);color:var(--ink-muted);opacity:.7}
 #cal-btn:hover{color:var(--ink)!important}
+.nav-btn,.cp-row,.cp-close,.cp-back{-webkit-tap-highlight-color:transparent}
+.nav-btn:active{background:none!important}
 #cal-picker{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
 #cal-picker .cp-scrim{position:absolute;inset:0;background:color-mix(in srgb,var(--paper) 72%,transparent);backdrop-filter:blur(18px) saturate(1.1);-webkit-backdrop-filter:blur(18px) saturate(1.1);opacity:0;transition:opacity .35s ease}
 #cal-picker .cp-card{position:relative;width:min(460px,100%);background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:28px 28px 22px;box-shadow:0 30px 80px rgba(0,0,0,.10);opacity:0;transform:translateY(14px);transition:opacity .35s ease,transform .5s cubic-bezier(.16,1,.3,1)}
 #cal-picker.open .cp-scrim,#cal-picker.open .cp-card{opacity:1;transform:none}
 .cp-close{position:absolute;top:14px;right:14px;width:32px;height:32px;border:none;background:none;color:var(--ink-muted);font-size:22px;line-height:1;cursor:pointer;border-radius:999px;transition:color .2s,background .2s}
-.cp-close:hover{color:var(--ink);background:var(--paper-deep)}
+.cp-close:hover{color:var(--ink)}
 .cp-eyebrow{margin:0 0 14px;font-size:var(--fs-small);color:var(--ink-muted)}
 .cp-title{margin:0 0 8px;font-size:clamp(28px,4vw,36px);font-weight:500;letter-spacing:-0.035em;line-height:1;color:var(--ink)}
 .cp-sub{margin:0 0 22px;font-size:var(--fs-small);line-height:1.5;color:var(--ink-muted);max-width:36ch}
@@ -556,6 +555,19 @@ html.vt-back::view-transition-new(proj-hero){animation:.2s cubic-bezier(.4,0,.2,
 .cp-meta span{font-size:var(--fs-small);color:var(--ink-muted);line-height:1.4}
 .cp-arrow{color:var(--ink-muted);transition:transform .3s cubic-bezier(.16,1,.3,1),color .2s}
 .cp-row:hover .cp-arrow,.cp-row:focus-visible .cp-arrow{transform:translateX(4px);color:var(--ink)}
+#cal-picker .cp-card{transition:opacity .35s ease,transform .5s cubic-bezier(.16,1,.3,1),width .45s cubic-bezier(.16,1,.3,1)}
+#cal-picker .cp-card.cp-step2{width:min(820px,100%);max-height:calc(100dvh - 32px);overflow-y:auto}
+.cp-step2>:not(.cp-booking):not(.cp-close){display:none}
+.cp-back{background:none;border:none;padding:0;margin:0 0 16px;font:inherit;font-size:var(--fs-small);color:var(--ink-muted);cursor:pointer;transition:color .2s}
+.cp-back:hover{color:var(--ink)}
+.cp-title-sm{font-size:clamp(24px,3vw,30px)!important;margin-bottom:18px!important}
+.cp-embed{position:relative;min-height:440px;border-top:1px solid var(--line);margin:0 -12px;padding-top:6px}
+.cp-embed iframe{opacity:0;transition:opacity .4s ease}
+.cp-embed.ready iframe{opacity:1}
+.cp-loading{position:absolute;top:24px;left:12px;font-size:var(--fs-small);color:var(--ink-muted)}
+.cp-embed.ready .cp-loading{display:none}
+.cp-loading a{color:var(--ink)}
+@media (max-width:480px){#cal-picker .cp-card.cp-step2{max-height:calc(100dvh - 16px)}.cp-embed{margin:0 -8px}}
 .cp-alt{display:inline-block;margin-top:18px;font-size:var(--fs-small);color:var(--ink-muted);text-decoration:none;transition:color .2s}
 .cp-alt:hover{color:var(--ink)}
 @media (max-width:480px){#cal-picker{align-items:flex-end;padding:8px}#cal-picker .cp-card{padding:24px 20px 18px}.cp-row{grid-template-columns:52px 1fr auto}}
@@ -665,7 +677,7 @@ html.vt-back::view-transition-new(proj-hero){animation:.2s cubic-bezier(.4,0,.2,
       <button id="info-btn" onclick="toggleInfo()" class="nav-btn" style="background:none;border:none;color:var(--ink);padding:5px 10px;border-radius:6px;font:inherit;font-size:var(--fs-small);line-height:1;transition:background 0.16s ease">
         <span id="info-label">Info</span>
       </button>
-      <a id="cal-btn" class="nav-btn" href="https://cal.com/danielsans" target="_blank" rel="noopener" onclick="return openCal(event)" onmouseenter="loadCal()" onfocus="loadCal()" style="color:var(--ink-muted);text-decoration:none;padding:5px 10px;border-radius:6px;line-height:1;white-space:nowrap;transition:background 0.16s ease,color 0.16s ease"><span class="cal-long">Book a call</span><span class="cal-short">Call</span></a>
+      <a id="cal-btn" class="nav-btn" href="/book/" onclick="return openCal(event)" onmouseenter="loadCal()" onfocus="loadCal()" style="color:var(--ink-muted);text-decoration:none;padding:5px 10px;border-radius:6px;line-height:1;white-space:nowrap;transition:background 0.16s ease,color 0.16s ease"><span class="cal-long">Book a call</span><span class="cal-short">Call</span></a>
       <a id="cta-btn" class="nav-btn" href="mailto:contact@danielsans.net" onclick="trackLead('header')"><span>Start a project</span><svg class="scribble" aria-hidden="true"><path class="flight"/><g class="plane"><path d="M5 10.4C11 11.6 24 12 30.5 11.1 33.2 10.6 34.4 9.2 34 7.9 33.5 6.7 30.5 6.4 26.5 6.5L14.5 7.1 8 3.4H5.6L6.4 7.6 5 10.4Z"/><path d="M20.5 6.9C21.4 4.6 24.4 4.3 26 6.5"/><path d="M14.8 10.9C18 13.4 24.5 13.4 27.6 10.6"/><path d="M3.8 8.4H10.5"/><path d="M24.3 12.2 25 14.8"/><circle cx="25.4" cy="15.9" r="1.1"/><path class="prop" d="M35 3.6V13.6"/></g></svg></a>
       <button id="dark-toggle" onclick="toggleDarkMode()" title="Toggle dark mode">
         <span id="dark-icon" style="display:flex;align-items:center"></span>
@@ -1186,6 +1198,8 @@ function parseRoute(loc = location) {
   if (h === '#/login') return {view:'login', id:null};
   let m = h.match(/^#\/project\/([^/]+)/);
   if (m) return {view:'project', id:decodeURIComponent(m[1])};
+  m = h.match(/^#\/book(?:\/([^/]+))?/) || loc.pathname.match(/^\/book(?:\/([^/]+))?\/?$/);
+  if (m) return {view:'home', id:null, book: m[1] ? decodeURIComponent(m[1]) : ''};
   m = loc.pathname.match(/^\/work\/([^/]+)\/?$/);
   if (m) return {view:'project', id:decodeURIComponent(m[1])};
   if (!/^\/(index\.html)?$/.test(loc.pathname)) return {view:'notfound', id:null};
@@ -1229,6 +1243,21 @@ function applyRoute() {
   render();
   animateCards = false;
   updateMeta();
+  syncBookRoute(r);
+}
+
+// /book and /book/<event> open the booking panel (shareable permalinks).
+function bookUrl(slug) {
+  const tail = slug ? '/' + encodeURIComponent(slug) : '';
+  return window.__BUILD__ ? '/book' + tail + '/' : '#/book' + tail;
+}
+function syncBookRoute(r) {
+  if (r.book === undefined) { if (document.getElementById('cal-picker')) closeCalPicker(true); return; }
+  document.title = 'Book a call — Dan Elliott';
+  const canon = document.querySelector('link[rel="canonical"]');
+  if (canon) canon.href = 'https://danielsans.net/book/';
+  if (!document.getElementById('cal-picker')) openCal(null, true);
+  if (r.book && CAL_EVENTS.some(e => e.slug === r.book)) openCalEvent(r.book, true);
 }
 
 function routeTo(href, replace) {
@@ -2445,22 +2474,24 @@ function loadCal() {
   if (window.Cal) return;
   (function (C, A, L) { const p = (a, ar) => a.q.push(ar); const d = C.document; C.Cal = C.Cal || function () { const cal = C.Cal; const ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement('script')).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const ns = ar[1]; api.q = api.q || []; if (typeof ns === 'string') { cal.ns[ns] = cal.ns[ns] || api; p(cal.ns[ns], ar); p(cal, ['initNamespace', ns]); } else p(cal, ar); return; } p(cal, ar); }; })(window, 'https://app.cal.com/embed/embed.js', 'init');
   Cal('init', { origin: 'https://cal.com' });
-  // Match the site palette (light + dark). Fonts can't cross into cal.com's iframe.
+}
+// Match the site palette (light + dark). Fonts can't cross into cal.com's iframe.
+function calUi(extra) {
   const pal = (paper, deep, ink, muted, line) => ({
     'cal-brand': ink, 'cal-brand-emphasis': ink, 'cal-brand-text': paper,
-    'cal-bg': paper, 'cal-bg-muted': deep, 'cal-bg-subtle': deep, 'cal-bg-emphasis': line,
-    'cal-border': line, 'cal-border-subtle': line, 'cal-border-default': line,
+    'cal-bg': paper, 'cal-bg-muted': paper, 'cal-bg-subtle': deep, 'cal-bg-emphasis': deep,
+    'cal-border': line, 'cal-border-subtle': line, 'cal-border-default': line, 'cal-border-booker': 'transparent',
     'cal-text': ink, 'cal-text-emphasis': ink, 'cal-text-subtle': muted, 'cal-text-muted': muted,
-    'cal-radius': '8px'
+    'cal-radius': '6px'
   });
-  Cal('ui', {
+  return Object.assign({
     theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
-    hideEventTypeDetails: false, layout: 'month_view',
+    hideEventTypeDetails: true, layout: 'month_view',
     cssVarsPerTheme: {
       light: pal('#F3F3F1', '#E7E7E4', '#0E0E0D', '#8E8D89', '#D9D9D5'),
       dark: pal('#0C0C0B', '#181817', '#F1F1EF', '#74736F', '#272726')
     }
-  });
+  }, extra || {});
 }
 const CAL_EVENTS = [
   { slug: '15min', time: '15 min', label: 'Quick intro', desc: 'A first hello to see if we’re a fit.' },
@@ -2468,48 +2499,66 @@ const CAL_EVENTS = [
   { slug: '1-hour-meeting', time: '1 hour', label: 'Deep dive', desc: 'Workshop-style session on a specific challenge.' }
 ];
 
-// Restyle cal.com's modal chrome (backdrop, close button, loader) to match the site.
-function styleCalModal() {
-  const box = document.querySelector('cal-modal-box');
-  if (!box || !box.shadowRoot || box.shadowRoot.getElementById('dae-cal-style')) return !!box;
-  const cs = getComputedStyle(document.documentElement);
-  const v = n => cs.getPropertyValue(n).trim();
-  const st = document.createElement('style');
-  st.id = 'dae-cal-style';
-  st.textContent = `
-    .my-backdrop{background:color-mix(in srgb, ${v('--paper')} 72%, transparent)!important;backdrop-filter:blur(18px) saturate(1.1);-webkit-backdrop-filter:blur(18px) saturate(1.1)}
-    .close{color:${v('--ink')}!important;opacity:.7;transition:opacity .2s}
-    .close:hover{opacity:1}
-    .close svg, .close path{stroke:${v('--ink')}!important;fill:${v('--ink')}!important}
-    .modal-box .bg-default{background:${v('--paper')}!important;border-color:${v('--line')}!important}
-    .modal-box .bg-emphasis,.modal-box .bg-cal-muted{background:${v('--paper-deep')}!important}
-  `;
-  box.shadowRoot.appendChild(st);
-  return true;
-}
-
-function openCalEvent(slug) {
+function openCalEvent(slug, fromRoute) {
+  if (!fromRoute) setBookUrl(bookUrl(slug));
+  const ev = CAL_EVENTS.find(x => x.slug === slug) || { time: '', label: 'Book a call' };
   const link = CAL_LINK + '/' + slug;
-  closeCalPicker();
+  const el = document.getElementById('cal-picker');
+  if (!el) return;
   loadCal();
-  Cal('modal', { calLink: link, config: { layout: 'month_view' } });
-  let tries = 0;
-  const iv = setInterval(() => { if (styleCalModal() || ++tries > 40) clearInterval(iv); }, 50);
-  setTimeout(() => { if (!document.querySelector('cal-modal-box')) window.open('https://cal.com/' + link, '_blank', 'noopener'); }, 4000);
+  const card = el.querySelector('.cp-card');
+  card.classList.add('cp-step2');
+  const step = document.createElement('div');
+  step.className = 'cp-booking';
+  step.innerHTML = `<button type="button" class="cp-back">← All options</button>
+    <p class="cp-eyebrow"></p><h2 class="cp-title cp-title-sm"></h2>
+    <div class="cp-embed"><div class="cp-loading">Loading times…</div></div>`;
+  step.querySelector('.cp-eyebrow').textContent = ev.time;
+  step.querySelector('.cp-title').textContent = ev.label;
+  step.querySelector('.cp-back').onclick = () => { step.remove(); card.classList.remove('cp-step2'); setBookUrl(bookUrl()); };
+  card.appendChild(step);
+  const host = step.querySelector('.cp-embed');
+  const ns = 'dae' + Date.now();
+  const id = 'cal-inline-' + ns;
+  const mount = document.createElement('div');
+  mount.id = id;
+  host.appendChild(mount);
+  Cal('init', ns, { origin: 'https://cal.com' });
+  Cal.ns[ns]('inline', { elementOrSelector: '#' + id, calLink: link, config: { layout: 'month_view', theme: calUi().theme } });
+  Cal.ns[ns]('ui', calUi());
+  const iv = setInterval(() => { const f = mount.querySelector('iframe'); if (f && f.offsetHeight > 120) { host.classList.add('ready'); clearInterval(iv); } }, 150);
+  setTimeout(() => {
+    clearInterval(iv);
+    if (!mount.querySelector('iframe')) host.querySelector('.cp-loading').innerHTML = `Couldn’t load the calendar. <a href="https://cal.com/${link}" target="_blank" rel="noopener">Open it on cal.com →</a>`;
+    else host.classList.add('ready');
+  }, 8000);
   try { trackLead('cal-' + slug); } catch (_) {}
 }
 
-function closeCalPicker() {
+function closeCalPicker(fromRoute) {
   const el = document.getElementById('cal-picker');
   if (!el) return;
+  if (!fromRoute && parseRoute().book !== undefined) {
+    const back = _calReturnUrl || (window.__BUILD__ ? '/' : location.pathname);
+    history.replaceState(null, '', back);
+    if (_calReturnUrl === null) applyRoute(); else updateMeta();
+  }
+  _calReturnUrl = null;
   el.classList.remove('open');
   document.removeEventListener('keydown', el._esc);
   setTimeout(() => el.remove(), 350);
 }
 
-function openCal(e) {
+let _calReturnUrl = null;
+function setBookUrl(url) {
+  if (location.pathname + location.hash === url) return;
+  if (_calReturnUrl === null) _calReturnUrl = location.pathname + location.search + location.hash;
+  history.replaceState(null, '', url);
+}
+function openCal(e, fromRoute) {
   try {
     if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) return true;
+    if (!fromRoute) { setBookUrl(bookUrl()); document.title = 'Book a call — Dan Elliott'; }
     loadCal();
     if (document.getElementById('cal-picker')) return false;
     const el = document.createElement('div');

@@ -243,6 +243,14 @@ async function main() {
   await fs.writeFile(path.join(OUT, 'index.html'), homeHtml);
   await fs.writeFile(path.join(OUT, '404.html'), homeHtml.replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex">'));
 
+  // /book/ permalink: same app shell, opens the booking panel on load.
+  await fs.mkdir(path.join(OUT, 'book'), { recursive: true });
+  await fs.writeFile(path.join(OUT, 'book', 'index.html'), homeHtml
+    .replace(/<title>[^<]*<\/title>/, `<title>Book a call — ${esc(homeName)}</title>`)
+    .replace(/(<meta property="og:title" content=")[^"]*/, `$1Book a call — ${esc(homeName)}`)
+    .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${SITE}/book/">`)
+    .replace(/(<meta property="og:url" content=")[^"]*/, `$1${SITE}/book/`));
+
   for (const [i, p] of visible.entries()) {
     const dir = path.join(OUT, 'work', p.id);
     await fs.mkdir(dir, { recursive: true });
@@ -261,7 +269,7 @@ async function main() {
   }
 
   const today = new Date().toISOString().slice(0, 10);
-  const urlsXml = [`${SITE}/`, ...visible.map(p => `${SITE}/work/${p.id}/`)]
+  const urlsXml = [`${SITE}/`, `${SITE}/book/`, ...visible.map(p => `${SITE}/work/${p.id}/`)]
     .map((u, i) => `  <url>\n    <loc>${u}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${i ? '0.8' : '1.0'}</priority>\n  </url>`).join('\n');
   await fs.writeFile(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlsXml}\n</urlset>\n`);
 
