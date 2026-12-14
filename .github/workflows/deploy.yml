@@ -35,8 +35,8 @@ jobs:
           restore-keys: img-
       - run: npm install --prefix scripts --no-audit --no-fund
       - run: node scripts/build.mjs
-      - uses: actions/configure-pages@v4
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
       - uses: actions/deploy-pages@v4
