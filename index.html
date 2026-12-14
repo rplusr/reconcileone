@@ -4125,6 +4125,8 @@ function init() {
     const m = (location.hash || '').match(/^#\/project\/([^/]+)/);
     if (m) history.replaceState(null, '', projectUrl(decodeURIComponent(m[1])));
     else if (location.hash === '#/') history.replaceState(null, '', '/');
+    const b = (location.hash || '').match(/^#\/book(?:\/([^/]+))?/);
+    if (b) history.replaceState(null, '', '/book/' + (b[1] ? b[1] + '/' : ''));
   }
   const r = parseRoute();
   _lastRouteKey = r.view + ':' + r.id;
@@ -4134,6 +4136,7 @@ function init() {
   render();
   animateCards = false;
   updateMeta();
+  syncBookRoute(r);
   initFlightCta();
   clockTimer = setInterval(updateClock, 1000);
   setTimeout(updateClock, 50);
