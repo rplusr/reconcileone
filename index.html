@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>document.documentElement.classList.add('js')</script>
 <!--SEO-->
-<title>Dan Elliott — Designer & Creative Director, Perth</title>
-<meta name="description" content="Dan Elliott is a designer and creative director based in Perth, Australia — working with clients across Australia and Asia. Specialising in brand identity, digital design, and creative strategy.">
+<title>Brand Designer Perth | Branding &amp; Identity — Dan Elliott</title>
+<meta name="description" content="Perth brand designer and creative director. Dan Elliott creates brand identities, branding and digital design for businesses in Perth, across Australia and Asia.">
 <meta name="keywords" content="designer Perth, creative director Perth, Australian designer, brand identity Australia, graphic design Australia, digital design, creative strategy, Dan Elliott, designer Australia, creative director Australia, branding agency Perth, design studio Perth">
 <meta name="author" content="Dan Elliott">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://danielsans.net/">
 <!-- Open Graph -->
-<meta property="og:title" content="Dan Elliott — Designer & Creative Director, Perth">
-<meta property="og:description" content="Designer and creative director based in Perth, Australia — working with clients across Australia and Asia. Specialising in brand identity, digital design, and creative strategy.">
+<meta property="og:title" content="Brand Designer Perth | Branding &amp; Identity — Dan Elliott">
+<meta property="og:description" content="Perth brand designer and creative director. Dan Elliott creates brand identities, branding and digital design for businesses in Perth, across Australia and Asia.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://danielsans.net/">
 <meta property="og:site_name" content="Dan Elliott">
@@ -23,8 +23,8 @@
 <meta property="og:locale" content="en_AU">
 <!-- Twitter / X -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Dan Elliott — Designer & Creative Director, Perth">
-<meta name="twitter:description" content="Designer and creative director based in Perth, Australia. Specialising in brand identity, digital design, and creative strategy.">
+<meta name="twitter:title" content="Brand Designer Perth | Branding &amp; Identity — Dan Elliott">
+<meta name="twitter:description" content="Perth brand designer and creative director. Dan Elliott creates brand identities, branding and digital design for businesses in Perth, across Australia and Asia.">
 <meta name="twitter:image" content="https://danielsans.net/og-image.jpg">
 <!-- Structured data -->
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://danielsans.net/#dan","name":"Dan Elliott","jobTitle":"Brand Designer & Creative Director","description":"Brand designer and creative director based in Perth, Western Australia, working with organisations across Australia and Asia.","url":"https://danielsans.net/","image":"https://danielsans.net/og-image.jpg","worksFor":{"@id":"https://danielsans.net/#studio"},"address":{"@type":"PostalAddress","addressLocality":"Perth","addressRegion":"WA","addressCountry":"AU"},"knowsAbout":["Brand identity","Creative direction","Art direction","Visual identity systems","Campaign design","Packaging design"]},{"@type":"ProfessionalService","@id":"https://danielsans.net/#studio","name":"Dan Elliott — Brand Design & Creative Direction","url":"https://danielsans.net/","image":"https://danielsans.net/og-image.jpg","description":"Brand identity, creative direction and design for founders, teams and organisations.","founder":{"@id":"https://danielsans.net/#dan"},"address":{"@type":"PostalAddress","addressLocality":"Perth","addressRegion":"WA","addressCountry":"AU"},"areaServed":[{"@type":"City","name":"Perth"},{"@type":"Country","name":"Australia"},{"@type":"Place","name":"Asia-Pacific"}],"serviceType":["Brand identity design","Creative direction","Art direction","Campaign design"]}]}</script>
@@ -1258,7 +1258,7 @@ function bookUrl(slug) {
 }
 function syncBookRoute(r) {
   if (r.book === undefined) { if (document.getElementById('cal-picker')) closeCalPicker(true); return; }
-  document.title = 'Book a call — Dan Elliott';
+  document.title = 'Book a call | Brand Designer Perth — Dan Elliott';
   const canon = document.querySelector('link[rel="canonical"]');
   if (canon) canon.href = 'https://danielsans.net/book/';
   if (!document.getElementById('cal-picker')) openCal(null, true);
@@ -1411,7 +1411,7 @@ function updateMeta() {
   const canon = document.querySelector('link[rel="canonical"]');
   if (proj) {
     const name = proj.client || proj.title;
-    document.title = `${name} — ${proj.descriptor || proj.role || 'Brand identity'} | Dan Elliott`;
+    document.title = `${name} ${String(proj.descriptor || proj.role || 'Brand identity').toLowerCase()} | Brand Designer Perth — Dan Elliott`;
     if (desc) desc.content = (proj.problem || String(proj.caption || '').replace(/<[^>]*>/g, ' ')).slice(0, 160) || _homeDesc;
     if (canon) canon.href = 'https://danielsans.net/work/' + proj.id + '/';
   } else if (currentView === 'notfound') {
@@ -2563,7 +2563,7 @@ function setBookUrl(url) {
 function openCal(e, fromRoute) {
   try {
     if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) return true;
-    if (!fromRoute) { setBookUrl(bookUrl()); document.title = 'Book a call — Dan Elliott'; }
+    if (!fromRoute) { setBookUrl(bookUrl()); document.title = 'Book a call | Brand Designer Perth — Dan Elliott'; }
     loadCal();
     if (document.getElementById('cal-picker')) return false;
     const el = document.createElement('div');

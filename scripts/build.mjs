@@ -110,7 +110,7 @@ function projectSeo(p, images, homeName) {
   const summary = clip(p.problem || stripTags(p.caption) || `${name}: ${desc} by ${homeName}, a brand designer and creative director based in Perth, Australia.`, 158);
   const v = images[p.image];
   const ogImage = v ? SITE + v.og : SITE + '/og-image.jpg';
-  const title = `${name} — ${desc} | ${homeName}, Brand Designer Perth`;
+  const title = `${name} ${desc.toLowerCase()} | Brand Designer Perth — ${homeName}`;
   const ld = [
     {
       '@context': 'https://schema.org',
@@ -140,7 +140,7 @@ function projectSeo(p, images, homeName) {
 <meta name="author" content="${esc(homeName)}">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="${url}">
-<meta property="og:title" content="${esc(`${name} — ${desc}`)}">
+<meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(summary)}">
 <meta property="og:type" content="article">
 <meta property="og:url" content="${url}">
@@ -150,7 +150,7 @@ function projectSeo(p, images, homeName) {
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="en_AU">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${esc(`${name} — ${desc}`)}">
+<meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(summary)}">
 <meta name="twitter:image" content="${ogImage}">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
@@ -246,7 +246,7 @@ async function main() {
   // /book/ permalink: same app shell, opens the booking panel on load.
   await fs.mkdir(path.join(OUT, 'book'), { recursive: true });
   await fs.writeFile(path.join(OUT, 'book', 'index.html'), homeHtml
-    .replace(/<title>[^<]*<\/title>/, `<title>Book a call — ${esc(homeName)}</title>`)
+    .replace(/<title>[^<]*<\/title>/, `<title>Book a call | Brand Designer Perth — ${esc(homeName)}</title>`)
     .replace(/(<meta property="og:title" content=")[^"]*/, `$1Book a call — ${esc(homeName)}`)
     .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${SITE}/book/">`)
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${SITE}/book/`));
