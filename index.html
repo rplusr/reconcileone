@@ -597,12 +597,17 @@ html.vt-back::view-transition-new(proj-hero){animation:.2s cubic-bezier(.4,0,.2,
 .split-cell-2{grid-row:2;grid-column:2}
 .split-block.flip .split-cell-0{grid-column:2}
 .split-block.flip .split-cell-1,.split-block.flip .split-cell-2{grid-column:1}
+.split-block.pair{grid-template-rows:1fr}
+.split-block.pair .split-cell-0{grid-row:1;grid-column:1}
+.split-block.pair .split-cell-1{grid-row:1;grid-column:2}
 .split-cell img,.split-cell video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 @media(max-width:768px){
   .split-block{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;aspect-ratio:auto!important}
   .split-cell-0,.split-block.flip .split-cell-0{grid-column:1 / -1;grid-row:1;aspect-ratio:4/5}
   .split-cell-1,.split-block.flip .split-cell-1{grid-column:1;grid-row:2;aspect-ratio:1}
   .split-cell-2,.split-block.flip .split-cell-2{grid-column:2;grid-row:2;aspect-ratio:1}
+  .split-block.pair{grid-template-columns:1fr;grid-template-rows:auto}
+  .split-block.pair .split-cell-0,.split-block.pair .split-cell-1{grid-column:1;grid-row:auto;aspect-ratio:var(--pair-ar,4/5)}
 }
 
 /* ── Editor ── */
@@ -3333,11 +3338,14 @@ function renderProject() {
     }
     if (b.type === 'split') {
       // Half + half-split: one large tile, two stacked tiles beside it
-      const items = (b.items || []).concat([{}, {}, {}]).slice(0, 3);
+      // layout 'pair' = two equal halves side by side
+      const pair = b.layout === 'pair';
+      const items = (b.items || []).concat([{}, {}, {}]).slice(0, pair ? 2 : 3);
       const grid = document.createElement('div');
-      grid.className = 'split-block' + (b.flip ? ' flip' : '');
+      grid.className = 'split-block' + (pair ? ' pair' : (b.flip ? ' flip' : ''));
       const [aw, ah] = String(b.aspect || '4/5').split('/').map(Number);
       grid.style.aspectRatio = `${2 * (aw || 4)} / ${ah || 5}`;
+      if (pair) grid.style.setProperty('--pair-ar', `${aw || 4} / ${ah || 5}`);
       items.forEach((it, k) => {
         const cell = document.createElement('div');
         cell.className = 'split-cell split-cell-' + k;
@@ -3437,7 +3445,8 @@ function renderProject() {
       }
       if (b.type === 'image') bar.appendChild(makeChip(b.src ? 'Replace image' : 'Upload image', upload));
       if (b.type === 'video') bar.appendChild(makeChip(b.src ? 'Replace video' : 'Upload video', upload));
-      if (b.type === 'split') bar.appendChild(makeChip(b.flip ? 'Big tile: right' : 'Big tile: left', () => { b.flip = !b.flip; saveContent(); renderProject(); }));
+      if (b.type === 'split') bar.appendChild(makeChip(b.layout === 'pair' ? 'Layout: half + half' : 'Layout: 1 big + 2', () => { b.layout = b.layout === 'pair' ? 'trio' : 'pair'; b.items = (b.items || []).concat([{src:null},{src:null},{src:null}]).slice(0, 3); saveContent(); renderProject(); }));
+      if (b.type === 'split' && b.layout !== 'pair') bar.appendChild(makeChip(b.flip ? 'Big tile: right' : 'Big tile: left', () => { b.flip = !b.flip; saveContent(); renderProject(); }));
       if (b.type === 'text') {
         [['B', 'bold'], ['I', 'italic'], ['U', 'underline'], ['• List', 'insertUnorderedList']].forEach(([label, cmd]) => {
           const f = makeChip(label, () => {});
@@ -3512,7 +3521,7 @@ function renderProject() {
 
   // Add blocks
   const addBlocksEl = document.getElementById('add-blocks');
-  if (editMode && !addBlocksEl.children.length) addBlocksEl.innerHTML = '<span class="add-label">Add block</span>' + [['image', 'Image'], ['split', 'Split (1 big + 2)'], ['video', 'Video'], ['text', 'Text']].map(([t, l]) => `<button class="ghost-btn" data-type="${t}">+ ${l}</button>`).join('');
+  if (editMode && !addBlocksEl.children.length) addBlocksEl.innerHTML = '<span class="add-label">Add block</span>' + [['image', 'Image'], ['split', 'Split (1 big + 2)'], ['pair', 'Split (half + half)'], ['video', 'Video'], ['text', 'Text']].map(([t, l]) => `<button class="ghost-btn" data-type="${t}">+ ${l}</button>`).join('');
   addBlocksEl.style.display = editMode ? 'flex' : 'none';
   addBlocksEl.querySelectorAll('button').forEach(btn => {
     btn.onclick = null;
@@ -3836,7 +3845,7 @@ function openReorder() {
         src: b.type === 'split' ? ((b.items || []).find(it => it && it.src) || {}).src : b.src,
         text: b.type === 'text' ? strip(b.text).slice(0, 40) || 'Text' : null,
         label: { image: 'Image', video: 'Video', text: 'Text', split: 'Split' }[b.type] || b.type,
-        sub: b.type === 'split' ? '1 big + 2' : (widths[b.span] || '')
+        sub: b.type === 'split' ? (b.layout === 'pair' ? 'Half + half' : '1 big + 2') : (widths[b.span] || '')
       }))
     : content.projects.map(p => ({ id: p.id, src: p.image, label: p.client || p.title || 'Untitled', sub: (p.hidden ? 'Hidden · ' : '') + (p.descriptor || p.role || '') }));
 
@@ -3941,6 +3950,7 @@ function addBlock(type, projId) {
   const id = 'b' + Date.now();
   if (type === 'text') proj.blocks.push({id,type:'text',text:'New text block.',span:8});
   else if (type === 'video') proj.blocks.push({id,type:'video',src:null,span:12,aspect:'16/9'});
+  else if (type === 'pair') proj.blocks.push({id,type:'split',layout:'pair',span:12,items:[{src:null},{src:null},{src:null}]});
   else if (type === 'split') proj.blocks.push({id,type:'split',span:12,flip:false,items:[{src:null},{src:null},{src:null}]});
   else proj.blocks.push({id,type:'image',src:null,span:6,aspect:'4/5'});
   saveContent();
