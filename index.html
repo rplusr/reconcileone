@@ -48,7 +48,12 @@
   --fs-display:clamp(2rem,5vw,4rem);
   --fs-title:clamp(1.3rem,2vw,1.9rem);
   --fs-heading:clamp(1rem,1.3vw,1.2rem);
-  --fs-body:0.8125rem;--fs-small:0.75rem;--fs-label:0.516rem;
+  --fs-body:0.8125rem;--fs-small:0.75rem;--fs-label:0.625rem;
+  /* Typography system: smaller text gets more leading and looser tracking,
+     larger text sits tighter. Sizes stay in rem to respect browser font settings. */
+  --lh-display:1.0;--lh-title:1.1;--lh-heading:1.25;--lh-body:1.55;--lh-small:1.5;
+  --tr-display:-0.04em;--tr-title:-0.028em;--tr-heading:-0.015em;--tr-body:-0.003em;--tr-small:0.003em;--tr-label:0.045em;
+  --measure:62ch;
   --space-3:16px;--space-4:24px;--space-5:40px;--space-6:64px;--space-7:120px;--space-8:180px;
   --page-margin:20px;
   --grid-col:3;--grid-gap:12px;--row-gap:40px;
@@ -56,8 +61,25 @@
 *{box-sizing:border-box;margin:0;padding:0}
 img{max-width:100%;display:block}
 #page-wrap,#page-wrap>div{overflow-x:hidden}
-body{background:var(--paper);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;color:var(--ink);font-family:var(--font);font-weight:400;font-size:var(--fs-body);line-height:1.45;-webkit-tap-highlight-color:transparent;touch-action:pan-y;overscroll-behavior-x:none}
+body{background:var(--paper);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;color:var(--ink);font-family:var(--font);font-weight:400;font-size:var(--fs-body);line-height:var(--lh-body);letter-spacing:var(--tr-body);font-kerning:normal;font-variant-ligatures:common-ligatures contextual;font-feature-settings:"kern" 1,"liga" 1,"calt" 1;hanging-punctuation:first allow-end last;-webkit-tap-highlight-color:transparent;touch-action:pan-y;overscroll-behavior-x:none}
 a{color:inherit;text-decoration:none}
+/* ── Typography refinements ── */
+h1,h2,h3,.oc-mhead,.oc-num,.oc-quote p,#info-bio{text-wrap:balance}
+p,li,.oc-text,.oc-mlabel,#proj-caption,#home-intro,.proj-text{text-wrap:pretty}
+#clock-el{font-variant-numeric:tabular-nums}
+.oc-mhead,.oc-num{letter-spacing:var(--tr-title)}
+.oc-quote p{letter-spacing:var(--tr-title)}
+.oc-text{line-height:1.45;letter-spacing:var(--tr-heading);max-width:var(--measure)}
+.oc-mlabel,.oc-label,#proj-caption,#proj-credits{line-height:var(--lh-small);letter-spacing:var(--tr-small)}
+#proj-caption,#proj-credits{max-width:48ch}
+/* Long-form text blocks: comfortable measure, paragraph rhythm, more space above headings than below */
+.proj-text{font-size:clamp(1rem,1.4vw,1.375rem);line-height:1.5;letter-spacing:var(--tr-heading);color:var(--ink);max-width:var(--measure);padding:12px 0}
+.proj-text p+p,.proj-text div+div{margin-top:0.75em}
+.proj-text ul,.proj-text ol{padding-left:1.1em;margin:0.6em 0}
+.proj-text li+li{margin-top:0.25em}
+.proj-text h2,.proj-text h3{font-size:1.15em;line-height:var(--lh-heading);letter-spacing:var(--tr-title);margin:1.6em 0 0.4em;font-weight:500}
+.proj-text>:first-child{margin-top:0}
+.proj-text b,.proj-text strong{font-weight:500}
 button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 
 /* Animations */
@@ -551,7 +573,7 @@ html.vt-back::view-transition-new(proj-hero){animation:.2s cubic-bezier(.4,0,.2,
 .cp-row:hover,.cp-row:focus-visible{padding-left:10px;outline:none}
 .cp-time{font-size:var(--fs-small);color:var(--ink-muted)}
 .cp-meta{display:flex;flex-direction:column;gap:3px;min-width:0}
-.cp-meta strong{font-weight:500;font-size:15px;letter-spacing:-0.01em}
+.cp-meta strong{font-weight:500;font-size:0.9375rem;letter-spacing:-0.01em}
 .cp-meta span{font-size:var(--fs-small);color:var(--ink-muted);line-height:1.4}
 .cp-arrow{color:var(--ink-muted);transition:transform .3s cubic-bezier(.16,1,.3,1),color .2s}
 .cp-row:hover .cp-arrow,.cp-row:focus-visible .cp-arrow{transform:translateX(4px);color:var(--ink)}
@@ -728,14 +750,14 @@ html.vt-back::view-transition-new(proj-hero){animation:.2s cubic-bezier(.4,0,.2,
       <a href="/" id="back-link" onclick="navigate(homeUrl(),'back');return false" style="font-size:var(--fs-small);color:var(--ink-muted);text-decoration:none;display:inline-block;padding-bottom:12px">← Index</a>
       <div id="project-split" style="display:flex;gap:12px;margin-top:12px;align-items:flex-start">
         <div id="project-sidebar" style="flex:0 0 26%;min-width:0;display:flex;flex-direction:column;gap:16px;position:sticky;top:60px;align-self:flex-start;padding-right:12px">
-          <h2 id="proj-title" data-ed style="font-size:clamp(1.125rem,2.7vw,2.25rem);font-weight:700;letter-spacing:-0.04em;line-height:1.0;color:var(--ink)"></h2>
+          <h2 id="proj-title" data-ed style="font-size:clamp(1.125rem,2.7vw,2.25rem);font-weight:700;letter-spacing:var(--tr-display);line-height:1.02;color:var(--ink)"></h2>
           <div style="display:flex;flex-direction:column;gap:12px">
             <div style="display:flex;flex-direction:column;gap:4px">
-              <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:0.04em;color:var(--ink-muted)">Client</span>
+              <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:var(--tr-label);color:var(--ink-muted)">Client</span>
               <span id="proj-client" data-ed style="font-size:var(--fs-small)"></span>
             </div>
             <div style="display:flex;flex-direction:column;gap:4px">
-              <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:0.04em;color:var(--ink-muted)">Discipline</span>
+              <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:var(--tr-label);color:var(--ink-muted)">Discipline</span>
               <span id="proj-role" data-ed style="font-size:var(--fs-small)"></span>
             </div>
             <div id="proj-caption" data-ed style="font-size:var(--fs-small);line-height:1.5;color:var(--ink-muted);margin-top:4px;font-weight:400"></div>
@@ -753,11 +775,11 @@ html.vt-back::view-transition-new(proj-hero){animation:.2s cubic-bezier(.4,0,.2,
       <section id="proj-metrics"></section>
       <div id="proj-nav" style="display:flex;justify-content:space-between;gap:var(--space-5);margin-top:144px">
         <a id="proj-prev" href="/" onclick="handleProjNav(event,'prev')" class="pn-link" style="display:flex;flex-direction:column;gap:6px;color:var(--ink);text-decoration:none;max-width:45%;transition:opacity 0.2s">
-          <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:0.04em;color:var(--ink-muted)">← Previous</span>
+          <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:var(--tr-label);color:var(--ink-muted)">← Previous</span>
           <span id="proj-prev-title" style="font-size:var(--fs-heading);font-weight:700;letter-spacing:-0.03em"></span>
         </a>
         <a id="proj-next" href="/" onclick="handleProjNav(event,'next')" class="pn-link" style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;text-align:right;color:var(--ink);text-decoration:none;max-width:45%;transition:opacity 0.2s">
-          <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:0.04em;color:var(--ink-muted)">Next →</span>
+          <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:var(--tr-label);color:var(--ink-muted)">Next →</span>
           <span id="proj-next-title" style="font-size:var(--fs-heading);font-weight:700;letter-spacing:-0.03em"></span>
         </a>
       </div>
@@ -782,7 +804,7 @@ html.vt-back::view-transition-new(proj-hero){animation:.2s cubic-bezier(.4,0,.2,
       <span id="info-name" style="display:block;font-size:var(--fs-small);font-weight:600;line-height:18px;color:var(--ink)"></span>
     </div>
     <div style="display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-4) 0">
-      <div id="info-bio" data-ed class="info-anim" style="font-size:var(--fs-title);font-weight:700;line-height:1.14;letter-spacing:-0.03em;text-wrap:pretty;width:100%;max-width:44ch"></div>
+      <div id="info-bio" data-ed class="info-anim" style="font-size:var(--fs-title);font-weight:700;line-height:var(--lh-title);letter-spacing:var(--tr-title);width:100%;max-width:40ch"></div>
 
       <!-- PNG sequence / scrollable image strip -->
       <div id="info-sequence" class="info-anim" style="display:flex;gap:0;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;cursor:grab;user-select:none;padding-bottom:4px"></div>
@@ -791,11 +813,11 @@ html.vt-back::view-transition-new(proj-hero){animation:.2s cubic-bezier(.4,0,.2,
       <!-- Clients + Capabilities columns -->
       <div id="info-cols" class="info-anim" style="display:flex;flex-wrap:wrap;gap:var(--space-5)">
         <div style="display:flex;flex-direction:column;gap:var(--space-3);min-width:160px">
-          <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:0.04em;color:var(--ink-muted)">Clients</span>
+          <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:var(--tr-label);color:var(--ink-muted)">Clients</span>
           <div id="info-clients" style="display:flex;flex-direction:column;gap:2px;font-size:var(--fs-small)"></div>
         </div>
         <div style="display:flex;flex-direction:column;gap:var(--space-3)">
-          <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:0.04em;color:var(--ink-muted)">Capabilities</span>
+          <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:var(--tr-label);color:var(--ink-muted)">Capabilities</span>
           <div id="info-capabilities" style="display:flex;flex-direction:column;gap:2px;font-size:var(--fs-small)"></div>
         </div>
       </div>
@@ -803,11 +825,11 @@ html.vt-back::view-transition-new(proj-hero){animation:.2s cubic-bezier(.4,0,.2,
       <!-- Contact + Socials -->
       <div id="info-contact-row" class="info-anim" style="display:flex;flex-wrap:wrap;gap:var(--space-5)">
         <div style="display:flex;flex-direction:column;gap:8px;min-width:160px">
-          <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:0.04em;color:var(--ink-muted)">Contact</span>
+          <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:var(--tr-label);color:var(--ink-muted)">Contact</span>
           <a id="info-email" class="hover-ul" style="font-size:var(--fs-small);font-weight:700;color:var(--ink)"></a>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px">
-          <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:0.04em;color:var(--ink-muted)">Elsewhere</span>
+          <span style="font-size:var(--fs-label);font-weight:700;letter-spacing:var(--tr-label);color:var(--ink-muted)">Elsewhere</span>
           <div id="info-socials" style="display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-start"></div>
         </div>
       </div>
@@ -3419,7 +3441,7 @@ function renderProject() {
     } else if (b.type === 'text') {
       const textEl = document.createElement('div');
       textEl.innerHTML = b.text || '';
-      textEl.style.cssText = 'font-size:clamp(1rem,1.4vw,1.375rem);line-height:1.5;color:var(--ink);max-width:64ch;padding:12px 0';
+      textEl.className = 'proj-text';
       if (editMode) {
         textEl.contentEditable = true; textEl.dataset.ed = '';
         textEl.addEventListener('blur', () => { b.text = textEl.innerHTML; saveContent(); });
