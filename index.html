@@ -872,6 +872,7 @@ html.vt-back::view-transition-new(proj-hero){animation:.2s cubic-bezier(.4,0,.2,
   <span id="save-status" style="display:none;font-size:11px;padding:0 8px;opacity:0;transition:opacity 0.3s"></span>
   <div id="toolbar-extras" style="display:none;gap:6px;align-items:center">
     <span style="width:1px;height:18px;background:rgba(255,255,255,.25);display:block"></span>
+    <button id="copy-update-btn" onclick="applyCopyUpdate()" class="tool-btn" style="display:none;background:#7700FF">Apply copy update</button>
     <button onclick="openReorder()" class="tool-btn">Reorder</button>
     <button onclick="addProject()" class="tool-btn">+ New project</button>
     <span style="width:1px;height:18px;background:rgba(255,255,255,.25);display:block"></span>
@@ -3719,10 +3720,39 @@ function toggleEdit() {
   render();
 }
 
+// ─── Copy update ──────────────────────────────────────────────────────────────
+// A reviewed copy rewrite ships as /copy-update.json. Signed-in editors see an
+// "Apply copy update" button until it has been applied to the CMS content.
+let _copyUpdate;
+async function checkCopyUpdate() {
+  const btn = document.getElementById('copy-update-btn');
+  if (!btn) return;
+  if (_copyUpdate === undefined) {
+    try { const r = await fetch('/copy-update.json', { cache: 'no-store' }); _copyUpdate = r.ok ? await r.json() : null; } catch (e) { _copyUpdate = null; }
+  }
+  btn.style.display = editMode && _copyUpdate && _copyUpdate.version && content.copyVersion !== _copyUpdate.version ? '' : 'none';
+}
+function applyCopyUpdate() {
+  const u = _copyUpdate;
+  if (!u) return;
+  const ids = Object.keys(u.projects || {}).filter(id => content.projects.some(p => p.id === id));
+  const n = Object.keys(u.site || {}).length + ids.reduce((a, id) => a + Object.keys(u.projects[id]).length, 0);
+  if (!confirm(`Apply the copy update? This replaces ${n} pieces of text (intro, bio and ${ids.length} project captions/descriptors). You can still edit anything afterwards.`)) return;
+  Object.assign(content, u.site || {});
+  ids.forEach(id => Object.assign(content.projects.find(p => p.id === id), u.projects[id]));
+  content.copyVersion = u.version;
+  saveContent();
+  renderHeader && renderHeader();
+  render();
+  checkCopyUpdate();
+}
+window.applyCopyUpdate = applyCopyUpdate;
+
 function updateEditUI() {
   const extras = document.getElementById('toolbar-extras');
   if (!extras) return;
   extras.style.display = editMode ? 'flex' : 'none';
+  checkCopyUpdate();
   const btn = document.getElementById('edit-btn');
   btn.textContent = editMode ? 'Done' : 'Edit';
   const dark = document.documentElement.getAttribute('data-theme') === 'dark';

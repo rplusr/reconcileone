@@ -1,0 +1,39 @@
+{
+  "version": "2026-12-copy-v1",
+  "note": "Copy rework: plain, specific, supportable claims; AI tells removed. Applied from the editor toolbar.",
+  "site": {
+    "homeIntro": "<p>Brand designer and creative lead in Perth. For 15 years I've built identities for Xero, Qatar Airways, the West Coast Eagles and Rottnest Island, and I still do the design work myself.</p>",
+    "studioLine": "Brand identity and creative direction from Perth, for clients across Australia, Asia and the Middle East",
+    "bio": "<p>Dan Elliott is a brand designer and creative lead based in Perth. In 15 years he has built identities for technology companies, sporting clubs, cultural institutions, property developers and luxury brands, including Xero, Qatar Airways, the West Coast Eagles and WA Museum.<br><br></p><p>He has led creative teams inside global organisations and co-founded his own studio, and he has stayed hands-on the whole time. His brands are built to be clear and distinctive, with systems that hold up as the business grows.<br><br></p><p>Dan works directly with his clients, so the person who hears the problem is the person who designs the answer. He believes the strongest brand work comes from shared ambition and a clear strategy.</p>"
+  },
+  "projects": {
+    "xero": {
+      "descriptor": "A more human identity for five million small businesses",
+      "caption": "<div>Xero makes accounting software for small businesses and now serves five million of them in 180 countries. Its purpose is to make that work feel lighter as well as keep it compliant.</div><div><br></div><div>This refresh gives a product millions of people open every day a more human, expressive identity. It keeps Xero's existing foundations and adds personality and warmth across advertising and social, so complex finance looks simpler to the people doing it.</div>"
+    },
+    "clementine": {
+      "caption": "<div>Clementine's identity pairs a soft, dreamlike look with the detail luxury buyers expect. Escher-inspired forms run through the typography and imagery and give the brand a visual signature that is recognisably its own.</div><div><br></div><div>Every element points back to what Clementine sells: rest, wellbeing and well-made sleepwear.</div>"
+    },
+    "west-coast-eagles": {
+      "descriptor": "The rebrand that opened a premiership season",
+      "caption": "<div>A new era of drive and determination.<br><br></div><div>The rebrand set out to strengthen the club's ties with members, sponsors and fans. We started with in-depth research and early ideation, then built an identity that made the club's values clear and gave supporters something to rally behind.</div><div><br></div><div>A few months after launch, the Eagles won the 2018 AFL premiership against Collingwood, in a Grand Final widely rated among the best in AFL history.</div>"
+    },
+    "taskers": {
+      "descriptor": "A sailing legend's story, sold out before completion",
+      "caption": "<div>Taskers is a luxury residential development in Mosman Park, named for Rolly Tasker, who built his sail-making company at 15 McCabe Street. Each of its five buildings takes the name of one of his winning yachts, which gave the brand a real local story to tell.</div><div><br></div><div>The identity ran across interactive displays, advertising and digital, and every apartment sold before completion.</div>"
+    },
+    "rottnest-island": {
+      "caption": "<p>A full brand refresh for Rottnest Island, covering positioning, values, visual identity and rollout. The platform had to speak to a broad mix of visitors, and it comes to life through colour, typography, illustration and photography across stationery, uniforms, digital, advertising and the island's walk trail signage. At its heart is a simple, carefree tone of voice.<br><br></p>\n<p>The best memories are often the simplest: a dawn swim, a secret mission, fingers greasy from fish and chips. Rottnest Island lets you recapture your inner child. Here, you're free to do whatever you like. Follow a sandy track to adventure. Run barefoot beside the crashing waves. Watch seabirds scatter across the sky. Rediscover the simple pleasures of being completely carefree.</p>\n<p><br>Rottnest doesn't take itself too seriously. There's nothing pretentious about it. It's real, and it's honest, both about the wonderful experiences it offers and about the things it doesn't. It speaks to you like a mate, in an easy conversational tone, and it loves the small stuff: a game of cards with friends, giving the kids a taste of the holiday adventures you had at their age, falling asleep on the sand. It's happy to poke fun at what passes for 'getting away from it all' these days. And yes, it's Australian, though never in a grating, ocker way. More the naturally frank and funny kind.</p>"
+    },
+    "xero-x-fifa-women-s-world-cup": {
+      "caption": "<div>Xero became an official partner of FIFA Women's Football in a long-term global deal centred on the FIFA Women's World Cup 2023™ in Australia and New Zealand. The work covered brand strategy, the creative platform and a full suite of activation assets, all built on the idea that better numbers off the field mean better numbers on it.<br><br></div><div>The partnership backed women in football and women in small business, two groups that face similar barriers. It ran through grassroots club support, financial education programmes and high-reach World Cup campaigns. Deliverables included illustrated key visuals, LED stadium signage, social templates, merchandise, office collateral and internal engagement, all governed by a partnership playbook.</div>"
+    },
+    "claytons-residences": {
+      "descriptor": "Beachfront apartments in Mindarie, nearly 90% sold at completion",
+      "caption": "<div>Claytons is a coastal apartment development in Mindarie by Edge Living and Hillam Architects, shaped by the Western Australian coastline it sits on. The identity, from wordmark to visual language, is relaxed and refined to match, and it was made for buyers after a refined beachfront lifestyle.</div><div><br></div><div>Claytons became Edge Property's top-selling project of 2025.</div>"
+    },
+    "woodchip": {
+      "caption": "<p>Every parent has a playground they've worn out. The swings know your name, the bin chicken knows your snack schedule, and the toddler knows exactly where the broken softfall is. Woodchip is the fix.<br><br></p><p>It's a hand-picked map of 120+ of the best playgrounds across five capital cities, chosen with toddlers in mind. Bring the dog along with 50+ dog-friendly parks, check the weather before the slide gets too hot, and switch to dark mode for those 5am starts.<br><br></p><p>Built on the Google Maps API, with GSAP for the smooth stuff.</p>"
+    }
+  }
+}
