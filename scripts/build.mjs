@@ -122,6 +122,8 @@ function projectSeo(p, images, homeName) {
       image: ogImage,
       inLanguage: 'en-AU',
       keywords: [desc, 'brand identity', 'brand designer Perth', name].join(', '),
+      ...(p.year ? { datePublished: String(p.year) } : {}),
+      dateModified: new Date().toISOString().slice(0, 10),
       creator: { '@type': 'Person', name: homeName, url: SITE + '/', jobTitle: 'Brand Designer & Creative Director', address: { '@type': 'PostalAddress', addressLocality: 'Perth', addressRegion: 'WA', addressCountry: 'AU' } },
       ...(p.client ? { sourceOrganization: { '@type': 'Organization', name: p.client } } : {})
     },
@@ -188,6 +190,8 @@ function homeSsr(all, content) {
 <p>${esc(stripTags(content.homeIntro))}</p>
 <h2>Selected work</h2><ul>${all.map(p => `<li><a href="/work/${p.id}/">${esc(p.client || p.title)} — ${esc(p.descriptor || p.role || '')}</a></li>`).join('')}</ul>
 <p>${esc(stripTags(content.bio))}</p>
+${(content.clients || []).length ? `<h2>Clients</h2><ul>${content.clients.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
+${(content.capabilities || []).length ? `<h2>Capabilities</h2><ul>${content.capabilities.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
 <p><a href="mailto:${esc(content.contactEmail || 'contact@danielsans.net')}">Start a project</a></p></div>`;
 }
 
@@ -249,6 +253,8 @@ async function main() {
     .replace(/<title>[^<]*<\/title>/, `<title>Book a call | Brand Designer Perth — ${esc(homeName)}</title>`)
     .replace(/(<meta property="og:title" content=")[^"]*/, `$1Book a call — ${esc(homeName)}`)
     .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${SITE}/book/">`)
+    .replace(/(<meta name="description" content=")[^"]*/, `$1Book a 15, 30 or 60 minute call with ${esc(homeName)}, a Perth brand designer and creative director, to talk through your brand or project.`)
+    .replace(/(<meta property="og:description" content=")[^"]*/, `$1Book a call with ${esc(homeName)}, a Perth brand designer and creative director.`)
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${SITE}/book/`));
 
   for (const [i, p] of visible.entries()) {
@@ -271,6 +277,15 @@ async function main() {
   const today = new Date().toISOString().slice(0, 10);
   const urlsXml = [`${SITE}/`, `${SITE}/book/`, ...visible.map(p => `${SITE}/work/${p.id}/`)]
     .map((u, i) => `  <url>\n    <loc>${u}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${i ? '0.8' : '1.0'}</priority>\n  </url>`).join('\n');
+  // llms.txt: a plain-text summary for AI search tools
+  const llms = [`# ${homeName}`, '', `> ${stripTags(content.homeIntro)}`, '',
+    stripTags(content.bio).split('\n').map(l => l.trim()).filter(Boolean).join('\n\n'), '',
+    '## Work', ...visible.map(p => `- [${p.title || p.client}: ${p.descriptor || p.role || ''}](${SITE}/work/${p.id}/)${p.year ? ` (${p.year})` : ''}`), '',
+    '## Clients', (content.clients || []).join(', '), '',
+    '## Capabilities', (content.capabilities || []).join(', '), '',
+    '## Contact', `- Email: ${content.contactEmail || 'contact@danielsans.net'}`, `- Book a call: ${SITE}/book/`,
+    ...(content.socials || []).map(s => `- ${s.label}: ${s.url}`), ''].join('\n');
+  await fs.writeFile(path.join(OUT, 'llms.txt'), llms);
   await fs.writeFile(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlsXml}\n</urlset>\n`);
 
   console.log(`stats: ${visible.filter(p => String(p.metrics || '').trim()).map(p => `${p.id} (${String(p.metrics).trim().split('\n').length})`).join(', ') || 'none'}`);
